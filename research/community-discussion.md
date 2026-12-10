@@ -13,7 +13,11 @@ Status: started 2026-12-10. **Nothing in this file is evidence.** It exists so a
 
 ### BIP 360 rationale (primary-adjacent, filed here as argument)
 
-BIP 360's own motivation argues that users' *fear* of quantum computers may justify low-risk quantum-resistant options "regardless of CRQC viability", and cites CNSA 2.0 (upgrade mandates by 2030/2033) and NIST IR 8547 (ECC disallowed in US federal systems after 2035, hybrid excepted) as adoption pressure. Filed here because the *policy citations* are checkable while the *confidence argument* is a judgement call. Lab action: verify CNSA 2.0 / IR 8547 dates against the source documents before any use in `docs/`.
+BIP 360's own motivation argues that users' *fear* of quantum computers may justify low-risk quantum-resistant options "regardless of CRQC viability", and cites CNSA 2.0 (upgrade mandates by 2030/2033) and NIST IR 8547 (ECC disallowed in US federal systems after 2035, hybrid excepted) as adoption pressure.
+
+**Verification status (2026-12-10):**
+- **IR 8547: VERIFIED.** Final version published October 2026 (`nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf`, read directly). States quantum-vulnerable public-key cryptography to be deprecated after 2030 and disallowed under NIST standards/guidelines after 2035 (2035 also the NSM-10 completion target). BIP 360's summary is accurate.
+- **CNSA 2.0 dates (2030/2033): STILL UNVERIFIED in this lab.** NSA pages returned access-denied from this environment (2026-12-10); no primary NSA document has been read. Treat BIP 360's CNSA figures as *BIP 360's claim*, not a lab-verified fact, until someone opens the CNSA 2.0 fact sheet directly. (This is exactly the verify-before-trusting rule working as intended: one citation verified, one held open.)
 
 ### BIP 341 footnote (2019)
 

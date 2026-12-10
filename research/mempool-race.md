@@ -22,6 +22,9 @@ All figures for ECDLP on a 256-bit curve (secp256k1/P-256), from `docs/threat-mo
 | Roetteler et al. 2017 (arXiv:1706.06752) | 2,330 | ~1.26×10^11 | logical only | not estimated |
 | Aggarwal et al. 2018 (arXiv:1710.10377) | 2,334 | 1.28×10^11 | 1.7M physical qubits @ error 5×10^-4, 66.6 MHz | ~6.5 days |
 | Aggarwal et al. 2018 (optimistic end) | 2,334 | 1.28×10^11 | 485,550 physical qubits @ error 10^-5, 10 GHz clock | ~30 minutes |
+| Hän er et al. 2026 (arXiv:2609.05625) | 1,462 | ~4.0×10^7 | ~19,397 physical qubits (trapped-ion “Walking Cat” architecture, success prob. ~63%) | ~25.7 days |
+
+The 2026 row deserves a careful read. Hän er et al. (IonQ; incl. Roetteler, co-author of the 2017 estimates) optimise Schrottenloher's 2024 circuits *for secp256k1 specifically* and report: 1,462 logical qubits, ~40 million Toffoli gates, and a full physical mapping onto a trapped-ion architecture at ~19,400 physical qubits and ~26 days. Compared with 2017/2018: logical qubits down ~1.6x, Toffoli gates down ~3x, physical qubits under *their* architecture assumptions down by an order of magnitude — but wall-clock is still **days**, because trapped-ion gates are slow (≥910 ms per Toffoli injection by their own accounting) and depth, not gate count, dominates. The same paper notes ~500,000 physical qubits on a superconducting architecture would be needed for comparable parameters. **Archives move; the race threshold does not: minutes-scale derivation remains unmet under every stated assumption in this table.**
 
 ## Reading the table honestly
 
@@ -37,7 +40,7 @@ All figures for ECDLP on a 256-bit curve (secp256k1/P-256), from `docs/threat-mo
 
 ## What this lab still needs
 
-- Extraction of post-2017 ECDLP circuit improvements (windowed arithmetic etc.) into the table above, with the same title-page verification rule.
+- Extraction of post-2017 ECDLP circuit improvements into the table above, with the same title-page verification rule. **Status 2026-12-10:** lead candidate found and read — Hän er et al. (Sep 2026) added above. Earlier guesses at specific identifiers for this literature (arXiv:1905.11419, arXiv:2305.11410 was RSA-variant noise) did not resolve to the claimed papers and were discarded; only title-verified PDFs are cited.
 - A fee-auction model for the grey zone (derivation 10–60 min): when does outbidding save the honest sender?
 - Whether parallelising derivation across machines changes the threshold (Aggarwal §III.C discusses distributed variants; Kaliski's MSB-oracle factoring analogue is noted there).
 
