@@ -17,6 +17,8 @@
 9. **The Taproot question** — [Taproot vs P2MR deep dive](docs/taproot-p2mr-deep-dive.md): the published key Q, and BIP 360's fix. *7 min*
 10. **What should happen** — [Migration options](docs/migration-options.md) → [Decision paper](docs/decision-paper.md): options, measured costs, activation risk, the lost-coin problem. *10 min*
 
+**One question everyone asks:** [Should AI rewrite Bitcoin Core from scratch?](docs/rewrite-or-patch.md) — short answer: no. Patch the lock, don't demolish the house. *3 min*
+
 ## Visuals
 
 - [Share card](assets/share-card.svg) — 1200×630, for sharing the repo anywhere.
@@ -32,6 +34,7 @@
 - [Other NIST candidates beyond the big three](docs/other-candidates.md)
 - [Signatures vs KEMs: why Bitcoin needs the left column](docs/signatures-vs-kem.md)
 - [Satoshi's original vision — and what it means for the future](docs/satoshi-vision.md)
+- [Rewrite Bitcoin Core from scratch, or patch it?](docs/rewrite-or-patch.md)
 - [FAQ for public readers](FAQ.md)
 
 ## Research notes (evidence trail)

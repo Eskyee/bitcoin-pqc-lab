@@ -26,6 +26,10 @@ Three layers, not one: (1) a new output type with no exposed key (BIP 360 P2MR),
 
 They change them a lot: at measured sizes, a block holds ~20–625 PQC-signed inputs vs ~14,500 classical ones ([fee economics](docs/fee-economics.md)). That cost is the central engineering trade-off — which is why this independent lab measures instead of advocates.
 
+## Should AI rewrite Bitcoin Core from scratch?
+
+No — patch the lock, don't demolish the house. Full argued position: [Rewrite or patch?](docs/rewrite-or-patch.md). Short version: quantum breaks one signature scheme, not the whole client; a rewrite risks consensus bugs and a chain split, while staged output types + PQC signatures keep the proven foundation.
+
 ## Is there a serious "don't migrate yet" argument?
 
 Yes — and this repo files it as attributed argument, not evidence: Cryderman (Dec 2026), *The Security Inversion*, argues premature migration trades a distant threat for immediate implementation risk (young lattice assumptions, side channels, size/DoS surface), and distinguishes signatures from encryption (*harvest-now-decrypt-later* does not apply to unspent outputs). Read it in `research/community-discussion.md` context; the lab's position is to measure both sides.

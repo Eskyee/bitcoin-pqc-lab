@@ -4,6 +4,10 @@ Public build log for `bitcoin-pqc-lab`. Newest first. Every entry links its evid
 
 ---
 
+## 2026-12-10 (late) — Position paper: rewrite or patch?
+
+- **Shipped:** `docs/rewrite-or-patch.md` — labelled lab position: no fresh AI/quantum rewrite of Bitcoin Core. Patch the lock, don't demolish the house. Quantum breaks signatures, not UTXO/PoW/networking; a rewrite risks consensus bugs and chain loss; staged P2MR/PQC steps keep the proven foundation. Linked from INDEX + FAQ so first-time readers get it in one page.
+
 ## 2026-12-10 (late) — Satoshi vision deep dive
 
 - **Shipped:** `docs/satoshi-vision.md` — original vision quoted section-by-section from the 2008 paper (§1, §2, §6, §7, §10, §12), broken down into six pillars with a “what it means for the future” test for any migration (no new trusted party; direct ownership proof; retire/never publish exposed keys; ordinary transactions stay usable; fresh unlinkable keys; opt-in node-enforced adoption with lost coins decided explicitly).
