@@ -33,9 +33,9 @@ The place where most people meet "keys" changed: instead of publishing the publi
 
 Key *management* got standardised — this matters because "how keys are derived" decided what later leaked:
 
-- **BIP 32 (2012)** — hierarchical deterministic wallets: one seed → a tree of keys. Extended public keys (xpubs) let a watch-only wallet derive addresses without private keys.
-- **BIP 39 (2013)** — mnemonic seeds: 12–24 words anyone can back up.
-- **BIP 44 (2014)** — a standard path layout for multi-account wallets.
+- **BIP 32 (assigned 2012-02-11; Wuille)** — hierarchical deterministic wallets: one seed → a tree of keys. Extended public keys (xpubs) let a watch-only wallet derive addresses without private keys. (BIP header verified 2026-12-10.)
+- **BIP 39 (assigned 2013-09-10; Palatinus)** — mnemonic seeds: 12–24 words anyone can back up. (Header verified.)
+- **BIP 44 (assigned 2014-04-24; Palatinus)** — a standard path layout for multi-account wallets. (Header verified.)
 
 Quantum consequence, noted in BIP 360's glossary: publishing an xpub publishes quantum-vulnerable key material. A convenience feature became an exposure surface.
 
@@ -47,6 +47,8 @@ Quantum consequence, noted in BIP 360's glossary: publishing an xpub publishes q
 - **P2WSH** — SHA256(script) commitment; same pattern for scripts.
 
 SegWit also fixed transaction malleability (txids no longer cover signature data). Quantum consequence: same hash-protection as P2PKH, plus the witness discount made larger scripts cheaper — groundwork Taproot later stood on.
+
+Activation verified on-chain: block 481824, timestamp 1503539857 = 2017-08-24 01:57:37 UTC (blockstream.info API, checked 2026-12-10).
 
 ## November 2021 — Taproot (BIP 340/341/342, deployed)
 
@@ -84,13 +86,13 @@ That last column is the whole reason the migration question exists: Bitcoin neve
 1. Nakamoto, S. (2008). *Bitcoin: A Peer-to-Peer Electronic Cash System.* bitcoin.org/bitcoin.pdf. (§2 signature chains; §5 coinbase.)
 2. Genesis block 0 — hash `000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f`, timestamp 1231006505 (blockstream.info API, checked 2026-12-10).
 3. Andresen, G. (2012). *BIP 16: Pay to Script Hash.* Assigned 2012-01-03; rules for blocks ≥ 1333238400.
-4. Wuille, P. et al. (2012). *BIP 32: Hierarchical Deterministic Wallets.*
-5. Antonopoulos, A. M. et al. (2013). *BIP 39: English mnemonic seed phrase specification.*
-6. Lombrozo, E., Lau, J., Wuille, P. (2015). *BIP 141: Segregated Witness.* Assigned 2015-12-21; deployed August 2017. (Activation date stated from the deployed record; the BIP text itself was verified for authorship/date/structure.)
+4. Wuille, P. (2012). *BIP 32: Hierarchical Deterministic Wallets.* Assigned 2012-02-11 (header verified 2026-12-10).
+5. Palatinus, M. (2013). *BIP 39: Mnemonic code for generating deterministic keys.* Assigned 2013-09-10 (header verified).
+6. Lombrozo, E., Lau, J., Wuille, P. (2015). *BIP 141: Segregated Witness.* Assigned 2015-12-21; activated at block 481824 (2017-08-24 01:57:37 UTC, API-verified).
 7. Wuille, P., Nick, J., Towns, A. (2019/2020). *BIP 341: Taproot.* Deployed November 2021; Q construction + rationale footnote quoted from the BIP text.
 8. Wuille, P., Nick, J. (2020). *BIP 340: Schnorr Signatures for secp256k1.*
 9. Beast, H., Heilman, E., Foxen Duke, I. (2024). *BIP 360: Pay-to-Merkle-Root (P2MR).* Draft, assigned 2024-12-18.
 10. zhiran233 (2025). *bitcoin-quantum-resilience* (P2MR + ML-DSA-65); bitcoin/bips PR #2398.
 11. Fireblocks Labs (2025). *PQB: Post-Quantum Bitcoin.* github.com/fireblocks-labs/pqb.
 
-*Audit note (2026-12-10): BIP 32/39 years and BIP 141's August 2017 activation are stated from the deployed record and flagged as such; the BIP 16 timestamp rule, BIP 341 Q construction/footnote, BIP 360 classification, whitepaper §2/§5 wording, and genesis timestamp were verified directly against the documents/APIs named above.*
+*Audit note (updated 2026-12-10): BIP 32/39/44 headers, BIP 16's timestamp rule, BIP 341's Q construction/footnote, BIP 360's classification, whitepaper §2/§5 wording, genesis timestamp, and SegWit's activation block (481824) were all verified directly against the documents/APIs named above. This note previously flagged BIP 32/39 and SegWit activation as unverified; both have now been checked and the flags removed.*

@@ -35,6 +35,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 
 ## Principles
 
+- **Verify before trusting — always.** Open the primary document, check the claim, then cite it. If it cannot be verified, omit it or label it clearly as unverified. Guessed identifiers, remembered author lists, and plausible-sounding numbers are how slop enters a research repo; this lab's own history page documents three such catches (see its audit note).
 - **Evidence over advocacy.** Claims need a source, a measurement, or a reproducible test.
 - **No timeline promises.** Nobody knows when a cryptographically relevant quantum computer arrives. This lab does not guess.
 - **Crypto-agility is not a migration.** Having an option in code is not the same as having moved funds.
