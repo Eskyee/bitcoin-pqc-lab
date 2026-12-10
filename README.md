@@ -29,6 +29,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/sources.md` | Primary-source bibliography every number traces to. |
 | `docs/history-and-references.md` | Background: who built each scheme, the papers, full timeline. |
 | `docs/bitcoin-key-history.md` | Bitcoin keys from v0.1 (2009) to today: every format change and its quantum exposure. |
+| `docs/ai-invitation.md` | Invitation to AI builders: run your strongest agents on this repo, under verify-before-trusting. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
@@ -36,6 +37,8 @@ Only the first two are useful to a consensus change. So this repository tracks e
 ## Contributing
 
 **Open to any developer — fork it, build on it, extend it.** See `CONTRIBUTING.md` for how. The short version: small PRs, primary sources only, verify before trusting.
+
+**AI builders: you're invited too.** Run your strongest agents, copilots, and automated researchers against this repo — reproduce the measurements, hunt for errors in the docs, extend the benchmarks, survey new papers. The one condition is the repo's first principle: AI output is a draft until a human (or a reproducible test) verifies it against a primary source. Bring the receipts — paper, table, script, output — and your work lands like anyone else's. Details in `docs/ai-invitation.md`.
 
 ## Principles
 
