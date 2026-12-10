@@ -38,6 +38,10 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
 
+## Start here
+
+**New to the project?** Follow the [Index](INDEX.md) — a 10-step reading path from "why quantum matters" to the migration decision paper, then the evidence trail behind every claim.
+
 ## Contributing
 
 **Open to any developer — fork it, build on it, extend it.** See `CONTRIBUTING.md` for how. The short version: small PRs, primary sources only, verify before trusting.

@@ -1,0 +1,50 @@
+# Beyond the big three: other NIST signature candidates
+
+Written 2026-12-10. Scope: the additional signature schemes NATO/NIST considered after selecting ML-DSA, SLH-DSA and FN-DSA — what families they belong to, what they assume, and why none is in this lab's core comparison *yet*. Assumption/family lines are taken from the Open Quantum Safe library's algorithm metadata (github.com/open-quantum-safe/liboqs `docs/algorithms/sig/*.yml`), which mirrors each team's submission. Sizes are **not** reproduced here — these are surveys, and per the house rule, unmeasured numbers don't go in tables.
+
+## The families
+
+### Code-based (syndrome decoding)
+
+- **CROSS** — restricted syndrome decoding on random codes (liboqs metadata, verbatim family).
+- **SDitH** — syndrome decoding for random linear codes.
+- **FAEST** — syndrome decoding in the random-code model *plus AES* (liboqs metadata): FAEST is notable as AES-based (the "AES-NI-friendly" design point), trading lattice-style algebra for symmetric-crypto-only assumptions with different performance characteristics.
+
+Code-based crypto is old (McEliece, 1978) and rests on decoding-random-codes hardness — a completely different assumption from lattices, which is precisely its hedge value. Costs typically appear as larger keys/signatures; exact Bitcoin-relevant numbers await measurement.
+
+### Multivariate (oil-and-vinegar family)
+
+- **UOV** — the original oil-and-vinegar scheme (1988 lineage), long-standing multivariate candidate.
+- **MAYO** — a UOV-variant design aimed at smaller signatures through a compact construction.
+- **SNOVA** — UOV-family with a different algebraic presentation.
+- **QR-UOV** — UOV variant (liboqs: "QR-UOV").
+
+Multivariate quadratic systems are NP-hard in general and have decades of cryptanalysis behind them. The family's historical risk is parameter-setting under attack progress (several multivariate schemes have fallen to improved attacks over the years — a general statement about the family, not a claim about these specific parameter sets, which this lab has not audited).
+
+### Hash-based, alternative
+
+- **MQOM** — multivariate-quadratic-flavoured signature built for efficiency (liboqs metadata lists its assumption as solving multivariate quadratic problems). Included here because the name collides with the multivariate family in catalogues; its design point is described by its team as minimising signature size.
+
+### Isogeny-based
+
+- **SQIsign** — supersingular-isogeny signatures (liboqs: "hardness of the supersingular endomorphism ring problem"). Famous for the *smallest* signatures in the entire PQC signature field — and correspondingly slow signing/verification and a much younger assumption. For Bitcoin's byte-starved design space, the size property alone earns it a survey slot; the performance property is why it is not in the core three. (Sizes/timings: unmeasured here — labelled gap.)
+
+## Why the lab's core comparison stays at three
+
+1. **Standardisation status.** ML-DSA and SLH-DSA are final FIPS standards; FN-DSA is the selected third. The others are candidates under consideration — their parameters can still move.
+2. **Measurement.** Every number in the core comparison was reproduced in code (#6) or timed (#5). Promoting a candidate into the core tables requires the same treatment.
+3. **Diversity is already represented.** Lattices (ML-DSA, FN-DSA) + hashes (SLH-DSA) cover the two families NIST itself prioritised in its July 2022 announcement.
+
+## What would change the ranking
+
+- A **measured** candidate beating Falcon's ~0.7 KB signatures with acceptable sign speed (watch SQIsign-SNOVA-class size claims — then measure them).
+- A **cryptanalytic break** of a core family (the contingency NIST's two-family selection exists for). If lattices fall, code-based/multivariate/hash alternates become the live options overnight.
+- **FIPS 206 stalling** — Falcon's draft status is its practical weakness today, independent of its maths.
+
+## Tracking items (open)
+
+- [ ] Measure CROSS/FAEST/UOV-family sizes + timings under #5/#6 protocol; promote any that beat a core scheme on bytes×speed.
+- [ ] SQIsign: verify signature-size claims from its specification (sqisign.org), then measure sign/verify time — size champion vs speed reality is the key datum.
+- [ ] Watch CSRC's additional-signatures project page for selection signals; update this page when any candidate is standardised.
+
+Sources: liboqs `docs/algorithms/sig/{cross,faest,mayo,mqom,qruov,sdith,snova,sqisign,uov}.yml` (read 2026-12-10); NIST July 2022 announcement (two-family rationale). No sizes asserted in this survey — by design.
