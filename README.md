@@ -27,6 +27,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/address-types.md` | Which outputs expose a public key, and which do not. Taproot: resolved, exposed. |
 | `docs/open-questions.md` | The unresolved questions this lab is tracking, mapped to issues. |
 | `docs/sources.md` | Primary-source bibliography every number traces to. |
+| `docs/history-and-references.md` | Background: who built each scheme, the papers, full timeline. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
