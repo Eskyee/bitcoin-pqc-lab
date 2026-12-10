@@ -20,11 +20,13 @@ Only the first two are useful to a consensus change. So this repository tracks e
 
 | Path | Contents |
 | --- | --- |
-| `docs/standards.md` | NIST PQC standards relevant to signatures (ML-DSA, SLH-DSA, FN-DSA/Falcon), their sizes, and assumptions. |
-| `docs/threat-model.md` | What a quantum adversary could and could not do, and against which address types. |
-| `docs/migration-options.md` | Candidate migration paths and their trade-offs, stated neutrally. |
-| `docs/address-types.md` | Which outputs expose a public key, and which do not. |
-| `docs/open-questions.md` | The unresolved questions this lab is tracking. |
+| `docs/standards.md` | NIST PQC standards relevant to signatures (ML-DSA, SLH-DSA, FN-DSA/Falcon), verified sizes with sources. |
+| `docs/threat-model.md` | Long/short exposure, quantum resource estimates, the mempool race — sourced. |
+| `docs/curves-and-weaknesses.md` | secp256k1 vs NIST curves; weakness classes of current and candidate schemes. |
+| `docs/migration-options.md` | Candidate migration paths (incl. BIP 360 P2MR) and trade-offs, stated neutrally. |
+| `docs/address-types.md` | Which outputs expose a public key, and which do not. Taproot: resolved, exposed. |
+| `docs/open-questions.md` | The unresolved questions this lab is tracking, mapped to issues. |
+| `docs/sources.md` | Primary-source bibliography every number traces to. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
@@ -39,7 +41,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 
 ## Status
 
-Research scaffolding. The standards summary and threat model are first drafts for review; corrections and primary sources are welcome and tracked as issues.
+Research in progress. The M1 evidence baseline (standards verification, threat-model sourcing, Taproot resolution) is written and sourced from primary papers. Measurements, the coin-inventory run, and the migration decision paper are tracked as GitHub issues #4–#8.
 
 ## Licence
 
