@@ -34,6 +34,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/nist-competition.md` | Deep dive: the NIST competition 2016–2024, round by round, with verification labels. |
 | `docs/schemes-deep-dive.md` | Deep dive: ML-DSA / SLH-DSA / Falcon maths, strengths, weakness classes, benchmark table. |
 | `docs/taproot-p2mr-deep-dive.md` | Deep dive: Taproot's published key Q vs BIP 360's key-path removal. |
+| `docs/satoshi-vision.md` | Deep dive: Satoshi's original vision (2008), broken down pillar by pillar — and what it means for the future. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |

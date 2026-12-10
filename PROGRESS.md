@@ -4,6 +4,14 @@ Public build log for `bitcoin-pqc-lab`. Newest first. Every entry links its evid
 
 ---
 
+## 2026-12-10 (late) — Satoshi vision deep dive
+
+- **Shipped:** `docs/satoshi-vision.md` — original vision quoted section-by-section from the 2008 paper (§1, §2, §6, §7, §10, §12), broken down into six pillars with a “what it means for the future” test for any migration (no new trusted party; direct ownership proof; retire/never publish exposed keys; ordinary transactions stay usable; fresh unlinkable keys; opt-in node-enforced adoption with lost coins decided explicitly).
+- **Visual:** `assets/satoshi-vision.svg` (XML-validated), linked from INDEX, TOUR and README.
+- **Honesty note:** the paper predates quantum-threat migration debates; the page separates verified quotes from labelled lab inference.
+
+---
+
 ## 2026-12-10 (evening) — Public launch batch
 
 - **Shipped:** FAQ for public readers, signatures-vs-KEM explainer, SQIsign measured from its own spec (200–406 B signatures — smallest in the field, ~100× slower signing, fresh cryptanalysis flagged by the spec itself), the "case against premature migration" filed as attributed argument, 3 diagrams (exposure map, migration path, signature sizes).

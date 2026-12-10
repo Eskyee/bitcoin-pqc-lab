@@ -20,6 +20,7 @@
 ## Visuals
 
 - [Share card](assets/share-card.svg) — 1200×630, for sharing the repo anywhere.
+- [Satoshi vision pillars](assets/satoshi-vision.svg) — the six commitments from the 2008 paper, as the test for any migration.
 - [Exposure map](assets/exposure-map.svg) — which output types publish a key, and when (BIP 360 classification).
 - [Migration path](assets/migration-path.svg) — options 0–5 from the decision paper, at a glance.
 - [Signature size chart](assets/signature-sizes.svg) — measured signature sizes, log scale (issue #6 data).
@@ -30,6 +31,7 @@
 - [Curves and weakness classes](docs/curves-and-weaknesses.md)
 - [Other NIST candidates beyond the big three](docs/other-candidates.md)
 - [Signatures vs KEMs: why Bitcoin needs the left column](docs/signatures-vs-kem.md)
+- [Satoshi's original vision — and what it means for the future](docs/satoshi-vision.md)
 - [FAQ for public readers](FAQ.md)
 
 ## Research notes (evidence trail)

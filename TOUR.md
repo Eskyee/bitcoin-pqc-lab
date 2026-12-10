@@ -8,6 +8,8 @@
 
 Every Bitcoin coin is protected by a signature scheme called ECDSA. Your private key is a secret number; your public key is published maths derived from it. Spend = prove you hold the secret. ([Key history](docs/bitcoin-key-history.md))
 
+Why Bitcoin exists at all is worth 2 minutes: [Satoshi's original vision](docs/satoshi-vision.md) — proof instead of trust, and what that means for the future fix.
+
 ## 2. The problem (15 seconds)
 
 A big enough quantum computer running Shor's algorithm can work backwards: public key in, private key out. Wherever your public key sits on the blockchain exposed, that coin becomes spendable by whoever gets there first.

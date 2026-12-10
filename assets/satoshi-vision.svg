@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="470" fill="#0b0e14"/>
+  <text x="36" y="46" fill="#e6edf3" font-size="25" font-weight="bold">Satoshi's vision (2008) — six pillars</text>
+  <text x="36" y="72" fill="#8b949e" font-size="13">"Cryptographic proof instead of trust" — Bitcoin: A Peer-to-Peer Electronic Cash System</text>
+
+  <g font-size="14" fill="#e6edf3">
+    <rect x="36" y="96" width="272" height="104" rx="10" fill="#161b22" stroke="#1f883d"/>
+    <text x="56" y="124" font-weight="bold">1 · Proof, not trust</text>
+    <text x="56" y="148" fill="#8b949e" font-size="12.5">Direct party-to-party transfers.</text>
+    <text x="56" y="168" fill="#8b949e" font-size="12.5">No trusted third party required. (§1)</text>
+    <text x="56" y="188" fill="#6e7681" font-size="11.5">Test: does the fix add a trusted party?</text>
+
+    <rect x="324" y="96" width="272" height="104" rx="10" fill="#161b22" stroke="#1f883d"/>
+    <text x="344" y="124" font-weight="bold">2 · Signature-chain ownership</text>
+    <text x="344" y="148" fill="#8b949e" font-size="12.5">Coin = chain of digital signatures. (§2)</text>
+    <text x="344" y="168" fill="#8b949e" font-size="12.5">Control of ownership by signature. (§12)</text>
+    <text x="344" y="188" fill="#6e7681" font-size="11.5">Curve is replaceable; function is not.</text>
+
+    <rect x="612" y="96" width="272" height="104" rx="10" fill="#161b22" stroke="#1f883d"/>
+    <text x="632" y="124" font-weight="bold">3 · Public history, majority work</text>
+    <text x="632" y="148" fill="#8b949e" font-size="12.5">Proof-of-work chain; honest majority. (§1, §12)</text>
+    <text x="632" y="168" fill="#8b949e" font-size="12.5">Quantum key recovery bypasses this</text>
+    <text x="632" y="188" fill="#6e7681" font-size="11.5">for exposed keys. (§12 vs BIP 360)</text>
+
+    <rect x="36" y="216" width="272" height="104" rx="10" fill="#161b22" stroke="#d29922"/>
+    <text x="56" y="244" font-weight="bold">4 · Incentives → fees, no inflation</text>
+    <text x="56" y="268" fill="#8b949e" font-size="12.5">"Completely inflation free" end state.</text>
+    <text x="56" y="288" fill="#8b949e" font-size="12.5">Honesty more profitable than attack. (§6)</text>
+    <text x="56" y="308" fill="#6e7681" font-size="11.5">Test: do fees price out small txns?</text>
+
+    <rect x="324" y="216" width="272" height="104" rx="10" fill="#161b22" stroke="#8957e5"/>
+    <text x="344" y="244" font-weight="bold">5 · Privacy by unlinkability</text>
+    <text x="344" y="268" fill="#8b949e" font-size="12.5">Anonymous pubkeys; fresh key per tx. (§10)</text>
+    <text x="344" y="288" fill="#8b949e" font-size="12.5">Reuse links the owner — and exposes.</text>
+    <text x="344" y="308" fill="#6e7681" font-size="11.5">Same root cause as quantum exposure.</text>
+
+    <rect x="612" y="216" width="272" height="104" rx="10" fill="#161b22" stroke="#1f883d"/>
+    <text x="632" y="244" font-weight="bold">6 · Robust simplicity</text>
+    <text x="632" y="268" fill="#8b949e" font-size="12.5">No identities; leave/rejoin freely.</text>
+    <text x="632" y="288" fill="#8b949e" font-size="12.5">Nodes vote with CPU power. (§12)</text>
+    <text x="632" y="308" fill="#6e7681" font-size="11.5">Test: opt-in steps, not flag days.</text>
+  </g>
+
+  <text x="36" y="362" fill="#e6edf3" font-size="15">The paper never mentions quantum computers — it commits to functions, not one curve.</text>
+  <text x="36" y="388" fill="#8b949e" font-size="13">Judge every migration proposal against these six. Anything else is opinion.</text>
+  <text x="36" y="424" fill="#6e7681" font-size="12">bitcoin-pqc-lab · docs/satoshi-vision.md · quotes: Nakamoto (2008), bitcoin.org/bitcoin.pdf</text>
+</svg>
