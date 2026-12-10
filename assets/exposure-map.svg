@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="520" fill="#0b0e14"/>
+  <text x="36" y="48" fill="#e6edf3" font-size="26" font-weight="bold">Which Bitcoin outputs expose their public key?</text>
+  <text x="36" y="76" fill="#8b949e" font-size="14">BIP 360 long-exposure classification — the whole quantum story in one picture</text>
+
+  <!-- column headers -->
+  <rect x="36" y="100" width="400" height="34" rx="6" fill="#da3633"/>
+  <text x="56" y="123" fill="#fff" font-size="16" font-weight="bold">EXPOSED from creation (long exposure)</text>
+  <rect x="484" y="100" width="400" height="34" rx="6" fill="#1f883d"/>
+  <text x="504" y="123" fill="#fff" font-size="16" font-weight="bold">HIDDEN behind a hash (until spent)</text>
+
+  <!-- exposed rows -->
+  <g font-size="15" fill="#e6edf3">
+    <rect x="36" y="150" width="400" height="52" rx="8" fill="#161b22" stroke="#da3633"/>
+    <text x="56" y="175" font-weight="bold">P2PK</text>
+    <text x="56" y="195" fill="#8b949e" font-size="12">Full public key in the output (2009– )</text>
+
+    <rect x="36" y="214" width="400" height="52" rx="8" fill="#161b22" stroke="#da3633"/>
+    <text x="56" y="239" font-weight="bold">P2TR (Taproot)</text>
+    <text x="56" y="259" fill="#8b949e" font-size="12">Tweaked key Q published (BIP 341, 2021)</text>
+
+    <rect x="36" y="278" width="400" height="52" rx="8" fill="#161b22" stroke="#da3633"/>
+    <text x="56" y="303" font-weight="bold">Reused addresses</text>
+    <text x="56" y="323" fill="#8b949e" font-size="12">Key revealed by an earlier spend</text>
+
+    <rect x="36" y="342" width="400" height="52" rx="8" fill="#161b22" stroke="#da3633"/>
+    <text x="56" y="367" font-weight="bold">P2MS (multisig, raw)</text>
+    <text x="56" y="387" fill="#8b949e" font-size="12">Keys inside the scriptPubKey</text>
+  </g>
+
+  <!-- hidden rows -->
+  <g font-size="15" fill="#e6edf3">
+    <rect x="484" y="150" width="400" height="52" rx="8" fill="#161b22" stroke="#1f883d"/>
+    <text x="504" y="175" font-weight="bold">P2PKH · P2WPKH</text>
+    <text x="504" y="195" fill="#8b949e" font-size="12">HASH160(pubkey) on-chain; key only at spend</text>
+
+    <rect x="484" y="214" width="400" height="52" rx="8" fill="#161b22" stroke="#1f883d"/>
+    <text x="504" y="239" font-weight="bold">P2SH · P2WSH</text>
+    <text x="504" y="259" fill="#8b949e" font-size="12">Hash of script; script only at spend</text>
+
+    <rect x="484" y="278" width="400" height="52" rx="8" fill="#161b22" stroke="#1f883d"/>
+    <text x="504" y="303" font-weight="bold">P2MR (proposed, BIP 360)</text>
+    <text x="504" y="323" fill="#8b949e" font-size="12">Merkle root only — no key to attack</text>
+
+    <rect x="484" y="342" width="400" height="52" rx="8" fill="#161b22" stroke="#8957e5"/>
+    <text x="504" y="367" font-weight="bold">At spend time: the mempool race</text>
+    <text x="504" y="387" fill="#8b949e" font-size="12">Almost every spend reveals its key briefly</text>
+  </g>
+
+  <text x="36" y="432" fill="#e6edf3" font-size="14">A quantum computer needs one thing: a published public key.</text>
+  <text x="36" y="454" fill="#8b949e" font-size="13">Left column = that thing, permanently. Right column = hidden until you spend.  •  bitcoin-pqc-lab · docs/address-types.md</text>
+  <text x="36" y="480" fill="#6e7681" font-size="12">Classification: BIP 360. “Hidden” types become exposed if the same key/script is ever revealed and reused.</text>
+</svg>

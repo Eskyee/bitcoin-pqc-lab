@@ -29,6 +29,8 @@ Multivariate quadratic systems are NP-hard in general and have decades of crypta
 
 - **SQIsign** — supersingular-isogeny signatures (liboqs: "hardness of the supersingular endomorphism ring problem"). Famous for the *smallest* signatures in the entire PQC signature field — and correspondingly slow signing/verification and a much younger assumption. For Bitcoin's byte-starved design space, the size property alone earns it a survey slot; the performance property is why it is not in the core three. (Sizes/timings: unmeasured here — labelled gap.)
 
+**Update 2026-12-10 — measured from SQIsign's own spec (v3.0, sqisign.org/spec/sqisign-20260901.pdf, Table 1/2 read directly):** signatures are **200 B (NIST-I) / 306 B (NIST-III) / 406 B (NIST-V)** with public keys 83/129/169 B — confirmed smallest in the field, ~3x smaller than Falcon-512's nominal signature. The trade: optimised 64-bit signing costs 93.9M / 320.3M / 674.7M cycles (median, i7-13700K) vs ML-DSA's sub-millisecond signing measured here (#5) — roughly two orders of magnitude slower signing, with verification also the slowest of the set. The spec itself flags fresh cryptanalysis: a 2026 improvement to endomorphism-ring attacks (Wesolowski, cited as [Wes26] in the spec) lowering complexity from Õ(p^1/2) toward Õ(p^1/3) time–memory trade-offs, with parameter implications still being assessed by the team. Verdict unchanged: survey slot earned, core-table promotion waits on maturity — but on bytes alone it is now the verified size leader.
+
 ## Why the lab's core comparison stays at three
 
 1. **Standardisation status.** ML-DSA and SLH-DSA are final FIPS standards; FN-DSA is the selected third. The others are candidates under consideration — their parameters can still move.
@@ -44,7 +46,7 @@ Multivariate quadratic systems are NP-hard in general and have decades of crypta
 ## Tracking items (open)
 
 - [ ] Measure CROSS/FAEST/UOV-family sizes + timings under #5/#6 protocol; promote any that beat a core scheme on bytes×speed.
-- [ ] SQIsign: verify signature-size claims from its specification (sqisign.org), then measure sign/verify time — size champion vs speed reality is the key datum.
+- [x] SQIsign: verify signature-size claims from its specification (sqisign.org) — **done 2026-12-10** (200/306/406 B, Table 1 of spec v3.0; see update above). Remaining: measure sign/verify time locally under #5 protocol; track the Wesolowski-class cryptanalysis maturation.
 - [ ] Watch CSRC's additional-signatures project page for selection signals; update this page when any candidate is standardised.
 
 Sources: liboqs `docs/algorithms/sig/{cross,faest,mayo,mqom,qruov,sdith,snova,sqisign,uov}.yml` (read 2026-12-10); NIST July 2022 announcement (two-family rationale). No sizes asserted in this survey — by design.

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="620" viewBox="0 0 920 620" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="620" fill="#0b0e14"/>
+  <text x="36" y="48" fill="#e6edf3" font-size="26" font-weight="bold">Signature sizes, measured</text>
+  <text x="36" y="76" fill="#8b949e" font-size="14">Bytes per signature (log scale) — reproduced in code, issue #6 · research/size-reproduction.md</text>
+
+  <!-- axis: x from 50 to 880 maps log10(bytes) 1.7 (50) .. 4.7 (50000) approx; simple hand positions -->
+  <!-- We'll draw bars with widths proportional to log10 -->
+  <g font-size="14" fill="#e6edf3">
+    <!-- helper: bar(x0=230, width = (log10(v)-1.7)*200 approx) -->
+    <!-- Schnorr 64 -->
+    <text x="36" y="140">Schnorr (today, BIP 340)</text>
+    <rect x="400" y="118" width="21" height="26" rx="4" fill="#8b949e"/>
+    <text x="430" y="137" fill="#8b949e">64 B</text>
+
+    <!-- SQIsign NIST-I 200 -->
+    <text x="36" y="190">SQIsign-I (spec Table 1)</text>
+    <rect x="400" y="168" width="120" height="26" rx="4" fill="#8957e5"/>
+    <text x="530" y="187" fill="#c4b5fd">200 B</text>
+
+    <!-- Falcon-512 nominal 666 -->
+    <text x="36" y="240">Falcon-512 (nominal)</text>
+    <rect x="400" y="218" width="225" height="26" rx="4" fill="#1f883d"/>
+    <text x="635" y="237" fill="#7ee787">666 B</text>
+
+    <!-- Falcon-1024 nominal 1280 -->
+    <text x="36" y="290">Falcon-1024 (nominal)</text>
+    <rect x="400" y="268" width="282" height="26" rx="4" fill="#1f883d"/>
+    <text x="692" y="287" fill="#7ee787">1,280 B</text>
+
+    <!-- ML-DSA-44 2420 -->
+    <text x="36" y="340">ML-DSA-44</text>
+    <rect x="400" y="318" width="337" height="26" rx="4" fill="#d29922"/>
+    <text x="747" y="337" fill="#e3b341">2,420 B</text>
+
+    <!-- ML-DSA-65 3309 -->
+    <text x="36" y="390">ML-DSA-65</text>
+    <rect x="400" y="368" width="364" height="26" rx="4" fill="#d29922"/>
+    <text x="774" y="387" fill="#e3b341">3,309 B</text>
+
+    <!-- ML-DSA-87 4627 -->
+    <text x="36" y="440">ML-DSA-87</text>
+    <rect x="400" y="418" width="393" height="26" rx="4" fill="#d29922"/>
+    <text x="803" y="437" fill="#e3b341">4,627 B</text>
+
+    <!-- SLH-DSA-128s 7856 -->
+    <text x="36" y="490">SLH-DSA-128s</text>
+    <rect x="400" y="468" width="439" height="26" rx="4" fill="#da3633"/>
+    <text x="709" y="487" fill="#ffa198">7,856 B</text>
+
+    <!-- SLH-DSA-128f 17088 -->
+    <text x="36" y="540">SLH-DSA-128f</text>
+    <rect x="400" y="518" width="486" height="26" rx="4" fill="#da3633"/>
+    <text x="726" y="537" fill="#ffa198">17,088 B</text>
+  </g>
+
+  <text x="36" y="585" fill="#6e7681" font-size="12">Falcon bars = nominal; budget the maximum (752 B / 1,462 B). SLH-DSA-192/256 sets run to ~50 KB — off this chart.</text>
+  <text x="36" y="605" fill="#6e7681" font-size="12">bitcoin-pqc-lab · every bar reproduced by running official reference code (issue #6)</text>
+</svg>

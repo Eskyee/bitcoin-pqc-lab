@@ -15,11 +15,19 @@
 9. **The Taproot question** — [Taproot vs P2MR deep dive](docs/taproot-p2mr-deep-dive.md): the published key Q, and BIP 360's fix. *7 min*
 10. **What should happen** — [Migration options](docs/migration-options.md) → [Decision paper](docs/decision-paper.md): options, measured costs, activation risk, the lost-coin problem. *10 min*
 
+## Visuals
+
+- [Exposure map](assets/exposure-map.svg) — which output types publish a key, and when (BIP 360 classification).
+- [Migration path](assets/migration-path.svg) — options 0–5 from the decision paper, at a glance.
+- [Signature size chart](assets/signature-sizes.svg) — measured signature sizes, log scale (issue #6 data).
+
 ## Deep dives (second pass)
 
 - [Schemes: maths, strengths, weaknesses, benchmarks](docs/schemes-deep-dive.md)
 - [Curves and weakness classes](docs/curves-and-weaknesses.md)
 - [Other NIST candidates beyond the big three](docs/other-candidates.md)
+- [Signatures vs KEMs: why Bitcoin needs the left column](docs/signatures-vs-kem.md)
+- [FAQ for public readers](FAQ.md)
 
 ## Research notes (evidence trail)
 

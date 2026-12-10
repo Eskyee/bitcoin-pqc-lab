@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" font-family="Helvetica, Arial, sans-serif">
+  <rect width="920" height="560" fill="#0b0e14"/>
+  <text x="36" y="48" fill="#e6edf3" font-size="26" font-weight="bold">Migration options — and what each one costs</text>
+  <text x="36" y="76" fill="#8b949e" font-size="14">From docs/decision-paper.md · costs measured in this repo (issues #5/#6)</text>
+
+  <g font-size="14">
+    <!-- row template: number badge, name, bar, note -->
+    <circle cx="66" cy="132" r="16" fill="#1f883d"/><text x="66" y="138" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">0</text>
+    <text x="96" y="129" fill="#e6edf3" font-weight="bold">P2MR only (BIP 360)</text>
+    <text x="96" y="150" fill="#8b949e" font-size="12">Remove the key path · +0 bytes · soft-fork-shaped · stops future long exposure</text>
+
+    <circle cx="66" cy="194" r="16" fill="#1f883d"/><text x="66" y="200" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">1</text>
+    <text x="96" y="191" fill="#e6edf3" font-weight="bold">PQC output type (e.g. P2MR + ML-DSA-65)</text>
+    <text x="96" y="212" fill="#8b949e" font-size="12">+3,309 B/spend · soft-fork-shaped · fixes short exposure for migrants</text>
+
+    <circle cx="66" cy="256" r="16" fill="#bc8c00"/><text x="66" y="262" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">2</text>
+    <text x="96" y="253" fill="#e6edf3" font-weight="bold">Hybrid (classical + PQC)</text>
+    <text x="96" y="274" fill="#8b949e" font-size="12">Largest bytes · hedges both maths · fork-free vaults exist (unaudited)</text>
+
+    <circle cx="66" cy="318" r="16" fill="#da3633"/><text x="66" y="324" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">3</text>
+    <text x="96" y="315" fill="#e6edf3" font-weight="bold">Deadline: classical sigs expire</text>
+    <text x="96" y="336" fill="#8b949e" font-size="12">Hard-fork-shaped · unmoved coins become unspendable · split risk</text>
+
+    <circle cx="66" cy="380" r="16" fill="#da3633"/><text x="66" y="386" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">4</text>
+    <text x="96" y="377" fill="#e6edf3" font-weight="bold">Freeze exposed outputs only</text>
+    <text x="96" y="398" fill="#8b949e" font-size="12">Deadline for class A only · hash-protected coins can still migrate by spending</text>
+
+    <circle cx="66" cy="442" r="16" fill="#8957e5"/><text x="66" y="448" fill="#fff" font-size="14" font-weight="bold" text-anchor="middle">5</text>
+    <text x="96" y="439" fill="#e6edf3" font-weight="bold">Wait for a demonstrated CRQC</text>
+    <text x="96" y="460" fill="#8b949e" font-size="12">Zero cost now · exposed coins lost if it arrives first · migrations take years</text>
+  </g>
+
+  <line x1="36" y1="492" x2="884" y2="492" stroke="#30363d"/>
+  <text x="36" y="518" fill="#e6edf3" font-size="14">Suggested sequencing: ship the inert steps first (0 → 1), measure before choosing a scheme, count coins before any deadline debate.</text>
+  <text x="36" y="542" fill="#6e7681" font-size="12">bitcoin-pqc-lab · docs/decision-paper.md · No option saves lost exposed coins — that decision must be made explicitly.</text>
+</svg>
