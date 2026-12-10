@@ -2,6 +2,8 @@
 
 **New here? Start at the top and follow the numbers.** Each step takes a few minutes; the whole path is about an hour. Every claim in every document traces to a primary source listed in [sources](docs/sources.md) — verify-before-trusting is the house rule ([README](README.md) principles).
 
+**In a hurry?** [60-second tour](TOUR.md) · **Following along?** [Progress log](PROGRESS.md) · **Share it:** [share card](assets/share-card.svg)
+
 ## The 10-step path (public reading route)
 
 1. **What is this?** — [README](README.md): purpose, principles, disclaimer. *2 min*
@@ -17,6 +19,7 @@
 
 ## Visuals
 
+- [Share card](assets/share-card.svg) — 1200×630, for sharing the repo anywhere.
 - [Exposure map](assets/exposure-map.svg) — which output types publish a key, and when (BIP 360 classification).
 - [Migration path](assets/migration-path.svg) — options 0–5 from the decision paper, at a glance.
 - [Signature size chart](assets/signature-sizes.svg) — measured signature sizes, log scale (issue #6 data).
@@ -47,4 +50,5 @@
 ## Follow along
 
 - **Issues** track open work; **Discussions** hold debate. Weekly share posts to Discussions every Thursday.
+- [Progress log](PROGRESS.md) — dated build log with evidence links.
 - Star/watch the repo to follow. PRs welcome — small, sourced, reproducible (see [Contributing](CONTRIBUTING.md)).

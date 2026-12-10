@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1117"/><stop offset="1" stop-color="#161b22"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="56" y="56" width="1088" height="518" rx="18" fill="none" stroke="#30363d" stroke-width="2"/>
+  <text x="96" y="150" fill="#7ee787" font-size="20" letter-spacing="3">BITCOIN × POST-QUANTUM</text>
+  <text x="96" y="232" fill="#e6edf3" font-size="58" font-weight="bold">Quantum computers could</text>
+  <text x="96" y="302" fill="#e6edf3" font-size="58" font-weight="bold">pick Bitcoin's locks.</text>
+  <text x="96" y="372" fill="#ffa198" font-size="58" font-weight="bold">Some are already exposed.</text>
+  <text x="96" y="440" fill="#8b949e" font-size="24">We measured the fixes. Every number reproducible.</text>
+  <text x="96" y="476" fill="#8b949e" font-size="24">No hype. No dates. Just evidence.</text>
+  <line x1="96" y1="512" x2="1104" y2="512" stroke="#30363d"/>
+  <text x="96" y="552" fill="#e6edf3" font-size="22" font-weight="bold">github.com/Eskyee/bitcoin-pqc-lab</text>
+  <text x="96" y="552" fill="#6e7681" font-size="0">.</text>
+  <text x="1104" y="552" fill="#6e7681" font-size="16" text-anchor="end">MIT · open to devs + AI</text>
+</svg>

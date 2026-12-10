@@ -42,6 +42,8 @@ Only the first two are useful to a consensus change. So this repository tracks e
 
 **New to the project?** Follow the [Index](INDEX.md) — a 10-step reading path from "why quantum matters" to the migration decision paper, then the evidence trail behind every claim.
 
+**In a hurry?** The [60-second tour](TOUR.md) gives the whole story on one page. **Following along?** The [progress log](PROGRESS.md) is updated as work lands.
+
 ## Contributing
 
 **Open to any developer — fork it, build on it, extend it.** See `CONTRIBUTING.md` for how. The short version: small PRs, primary sources only, verify before trusting.
