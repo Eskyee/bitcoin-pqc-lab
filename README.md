@@ -30,6 +30,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/history-and-references.md` | Background: who built each scheme, the papers, full timeline. |
 | `docs/bitcoin-key-history.md` | Bitcoin keys from v0.1 (2009) to today: every format change and its quantum exposure. |
 | `docs/ai-invitation.md` | Invitation to AI builders: run your strongest agents on this repo, under verify-before-trusting. |
+| `docs/decision-paper.md` | Migration decision paper: measured costs, activation risk, the lost-coin problem. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |

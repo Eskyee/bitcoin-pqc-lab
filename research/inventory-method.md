@@ -27,6 +27,11 @@ Short-exposure risk applies at spend time to nearly all classes and is not count
 - **"Lost" is not measurable from chain data.** Dormancy is measurable; loss is not. This lab will report "unmoved since YEAR X" distributions, never "lost coins = N".
 - **Taproot internal keys:** unspent P2TR is class A regardless of script path (the output key Q is published — see `docs/address-types.md`).
 
+## Status
+
+- **Script written and unit-tested** on a synthetic 5-UTXO set (`research/inventory.py`, run 2026-12-10: classes A/A-reused/B split correctly, totals reconcile).
+- **Full-chain run: PENDING.** Producing the input dump requires a synced Bitcoin Core node (`dumptxoutset`) or an equivalent full parse (~100M UTXOs) plus a spent-key index for reuse detection. That run has NOT been done in this lab yet, and **no chain counts are asserted anywhere in this repository** until it has been. Contributors with a synced node: run it, publish height + method + class table (see `docs/ai-invitation.md`).
+
 ## Deliverable
 
-A script under `research/` implementing the above, run at a stated height, outputting the class table. Until that runs, this repository asserts **no inventory numbers** — only the method and the classification.
+A script under `research/` implementing the above (`research/inventory.py`), run at a stated height, outputting the class table. Until that run exists, this repository asserts **no inventory numbers** — only the method and the classification, with the script's logic verified on synthetic data.
