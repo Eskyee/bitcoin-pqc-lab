@@ -1,0 +1,50 @@
+# bitcoin-pqc-lab
+
+Independent, community-reviewable research on Bitcoin and post-quantum cryptography (PQC).
+
+This is a research project, not a fork of Bitcoin Core and not a live network. Its purpose is to gather the evidence, prototypes, and open questions needed to assess how Bitcoin could migrate to quantum-resistant signatures in a way anyone can inspect, reproduce, and dispute.
+
+## Why this exists
+
+Bitcoin's security rests on ECDSA signatures over secp256k1. A sufficiently large quantum computer running Shor's algorithm could derive a private key from a public key. That does not mean quantum computers threaten Bitcoin today — it means the migration question is worth studying now, while there is time to do it carefully rather than under pressure.
+
+This lab exists to separate three things that are often conflated in public discussion:
+
+1. **What is known** — the cryptography, the standards, the measured sizes and costs.
+2. **What is unknown** — timelines, hardware progress, and which migration design survives scrutiny.
+3. **What is opinion** — preferences about timing, urgency, and protocol design.
+
+Only the first two are useful to a consensus change. So this repository tracks evidence, not positions.
+
+## What lives here
+
+| Path | Contents |
+| --- | --- |
+| `docs/standards.md` | NIST PQC standards relevant to signatures (ML-DSA, SLH-DSA, FN-DSA/Falcon), their sizes, and assumptions. |
+| `docs/threat-model.md` | What a quantum adversary could and could not do, and against which address types. |
+| `docs/migration-options.md` | Candidate migration paths and their trade-offs, stated neutrally. |
+| `docs/address-types.md` | Which outputs expose a public key, and which do not. |
+| `docs/open-questions.md` | The unresolved questions this lab is tracking. |
+| `research/` | Notes, measurements, and prototypes as they are produced. |
+| `SECURITY.md` | How to report a security issue with this research. |
+| `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
+
+## Principles
+
+- **Evidence over advocacy.** Claims need a source, a measurement, or a reproducible test.
+- **No timeline promises.** Nobody knows when a cryptographically relevant quantum computer arrives. This lab does not guess.
+- **Crypto-agility is not a migration.** Having an option in code is not the same as having moved funds.
+- **Funds at risk are the priority.** Migration design starts from what happens to coins whose owners cannot or do not move them.
+- **Small, reviewable steps.** Prototypes here are for study. Nothing here is production code.
+
+## Status
+
+Research scaffolding. The standards summary and threat model are first drafts for review; corrections and primary sources are welcome and tracked as issues.
+
+## Licence
+
+MIT — see `LICENSE`.
+
+## Disclaimer
+
+This repository is educational research. It is not financial advice, not a recommendation to buy, sell, or move bitcoin, and not affiliated with Bitcoin Core or the Bitcoin developers. Nothing here is production-ready and nothing here should be deployed on mainnet.
