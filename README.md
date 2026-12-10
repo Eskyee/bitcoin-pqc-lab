@@ -28,6 +28,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/open-questions.md` | The unresolved questions this lab is tracking, mapped to issues. |
 | `docs/sources.md` | Primary-source bibliography every number traces to. |
 | `docs/history-and-references.md` | Background: who built each scheme, the papers, full timeline. |
+| `docs/bitcoin-key-history.md` | Bitcoin keys from v0.1 (2009) to today: every format change and its quantum exposure. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
