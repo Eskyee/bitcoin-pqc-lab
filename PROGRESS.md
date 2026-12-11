@@ -4,6 +4,12 @@ Public build log for `bitcoin-pqc-lab`. Newest first. Every entry links its evid
 
 ---
 
+## 2026-12-11 — Article: Anthropic’s cryptography shock — pairings, not panic
+
+- **Shipped:** [`docs/pairings-not-panic.md`](docs/pairings-not-panic.md) — separates Anthropic’s actual disclosure from MORFMOD’s claimed back-channel attribution; explains exTNFS/STNFS, why its BN254 target-field mechanism does not transfer to secp256k1, and why benchmark scores are not universal security levels.
+- **Reproduced:** [`research/verify-pairing-claims.py`](research/verify-pairing-claims.py) passes the exact embedding-degree and modular-order tests, 0.720085507-bit score delta, and displayed $783.67B server-sensitivity arithmetic. It records and corrects a missing `3^1` in MORFMOD’s Lucas certificate for q=1,627,771. The $20B ASIC case, physical feasibility, full benchmark replay and Anthropic attribution remain unverified.
+- **Integrated:** README, INDEX and primary-source bibliography linked; the older BN254 infographic assessment updated to point to the later report rather than retaining contradictory cost figures.
+
 ## 2026-12-11 — Research watch: reported SHRINCSnet multisig proof of concept
 
 - **Attributed announcement:** jarolrod reports what he believes is the first SHRINCS multisig spend on SHRINCSnet, using locally coordinated RoundTable wallets with Nostr carrying signatures and SHRINCS state. [Report](https://x.com/BitcoinMagazine/status/2131451916903133642). The multisig specification is still to follow in the announcement; “first” remains the developer’s claim.

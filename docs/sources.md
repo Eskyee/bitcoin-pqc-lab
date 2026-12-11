@@ -60,3 +60,15 @@ arXiv identifiers in this repository were resolved by title search against the a
 | Delving 3338 | AntoineP et al., *Design for a Bitcoin cryptography upgrade*, Delving Bitcoin topic 3338 (186 posts fetched) | P2MR+SHRINCS+P-521 design, Tripwire expectation, objections (proof demand, nonce bias, confiscation) | Forum proposal/discussion — attributed, not consensus |
 
 Social posts (EV_Trapper BN254 thread, DocumentingBTC Lightning screenshot) are **not** in this table by design: filed in `research/community-discussion.md` / tested in `docs/bk-curves-and-classical-break-claims.md` §A6–A7 with unverified figures labelled.
+
+## AI-lab claims and pairing-target cryptanalysis (checked 2026-12-11)
+
+| ID | Document | Used for | Status |
+| --- | --- | --- | --- |
+| Anthropic + OpenAI statement | [Joint statement on recent advances in cryptography](https://www.anthropic.com/news/joint-statement-cryptography), 2026-12-05 | What the labs actually disclosed; no named algorithms, methods or immediate public threat | Primary announcement; not a technical attack disclosure |
+| US joint statement | [ONCD/NSA/CISA statement on recent advances](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities), 2026-12-02 | Official “no immediate and widespread threat” assessment | Primary policy statement; not a cryptanalytic proof |
+| MORFMOD report | EVTRAPPER, [*BN254 Target-Field Cryptanalysis and the Mathematical Separation of secp256k1*](https://evtrapper.com/pairbasedcurves), 2026-12-10 | BN254 conditional scores; physical-resource scenario; exact secp256k1 embedding degree | Author-published study; limited arithmetic lab-reproduced with one explicit certificate correction; back-channel attribution and full submissions unverified |
+| exTNFS | Kim & Barbulescu, [*Extended Tower Number Field Sieve*](https://eprint.iacr.org/2015/1027), 2015/CRYPTO 2016 | Prior art for extension-field discrete logs and degrees 6/12 | Peer-reviewed publication |
+| Twisted Towers | Gautam Botrel, [*Fully Costed Special Tower NFS Attacks on BLS12-381 and BN254*](https://eprint.iacr.org/2026/2831), revised 2026-12-02 | Conditional 2^95.4 / 2^120.4 instruction estimates and unpriced-memory caveats | Preprint; no full-size run; hypotheses and scaling premises remain |
+| Ethereum BN254 warning | Drake & Sanso, [*A security warning about the BN254 curve*](https://blog.ethereum.org/2026/12/06/bn254-security-warning), 2026-12-06 | Affected proof-system guidance; ordinary wallets and Ethereum L1 distinguished | Primary security advisory |
+| Pairing verification script | [`research/verify-pairing-claims.py`](../research/verify-pairing-claims.py) | Exact k arithmetic, corrected Lucas certificates, score delta, cost-scenario reconstruction | Lab-executed arithmetic only; not a full attack or benchmark replay |

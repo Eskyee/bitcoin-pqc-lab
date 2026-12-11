@@ -37,6 +37,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/satoshi-vision.md` | Deep dive: Satoshi's original vision (2008), broken down pillar by pillar — and what it means for the future. |
 | `docs/boards-and-creators.md` | Boards, creators & learning links (verified) — Delving, bitcoindev, bips, rbtc, podcasts. |
 | `docs/bk-curves-and-classical-break-claims.md` | Classical-bump pack (bk383/bk511, SHRINCS, Tripwire) + BN254 claim — verified, benchmarked, labelled. |
+| `docs/pairings-not-panic.md` | Anthropic/BN254 claims vs secp256k1 — exact embedding-degree proof, conditional models, reproducible checks. |
 | `docs/rewrite-or-patch.md` | Position paper: should AI/quantum rewrite Bitcoin Core from scratch? No — patch the lock, don't demolish the house. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |
