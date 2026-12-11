@@ -35,6 +35,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `docs/schemes-deep-dive.md` | Deep dive: ML-DSA / SLH-DSA / Falcon maths, strengths, weakness classes, benchmark table. |
 | `docs/taproot-p2mr-deep-dive.md` | Deep dive: Taproot's published key Q vs BIP 360's key-path removal. |
 | `docs/satoshi-vision.md` | Deep dive: Satoshi's original vision (2008), broken down pillar by pillar — and what it means for the future. |
+| `docs/bk-curves-and-classical-break-claims.md` | Classical-bump pack (bk383/bk511, SHRINCS, Tripwire) + BN254 claim — verified, benchmarked, labelled. |
 | `docs/rewrite-or-patch.md` | Position paper: should AI/quantum rewrite Bitcoin Core from scratch? No — patch the lock, don't demolish the house. |
 | `research/` | Notes, measurements, and prototypes as they are produced. |
 | `SECURITY.md` | How to report a security issue with this research. |

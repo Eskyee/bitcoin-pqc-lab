@@ -51,6 +51,14 @@ Two distinct Ethereum items were supplied/asserted in chat on 2026-12-11 and mus
 
 **Verification task for contributors:** locate primaries for (a) and (b) above (exact post URLs), then upgrade/downgrade these labels. Until then: pq-orbit + EIP-8288 = verified Ethereum primaries; sprint/leanPCS-by-June + Bitcoin-Taproot-opcode summary = unverified.
 
+### Classical curve-bump pack: bk383/bk511 + SHRINCS + Tripwire, BN254 post (filed 2026-12-11)
+
+**Summary (attributed):** rbtc draft BIPs (Brandon Black) propose bk383/bk511 Koblitz-style Schnorr curves with spare-bit parity encodings, reuse of `OP_CHECKSIG*` at weights 147/195, `OP_CHECKSHRINCS*` for hash-based SHRINCS, and opt-in `OP_TRIPWIRE` disabling — responding to Delving 3338's P2MR+SHRINCS+P-521 design (AntoineP/sipa et al.) and a *claimed, undemonstrated* classical secp256k1 ECDLP breakthrough. Social posts (EV_Trapper BN254-vs-secp256k1, DocumentingBTC Lightning screenshot) argue classical-attack immunity/firsts.
+
+**Lab test (full paper: `docs/bk-curves-and-classical-break-claims.md`):** bk parameters independently rechecked (primality, generator rule, twist, n·G=∞ — all pass); libbkcurves bench rerun on Apple M4 (bk383 2.59× under weight; bk511 asm 4.39×/portable 4.62× — *over* its 195 ceiling here, matching the draft's portable-C caveat); Delving #1/#3/#5/#186 fetched (Tripwire expectations verified; Jan-2027/existential framing not found); BN254 k=12→3,048-bit arithmetic verified, $/power/ASICS figures unverified, and classical tower-NFS must never be conflated with quantum Shor exposure. Lightning image = screenshot only, unverified.
+
+**Labels:** draft BIPs = verified-as-proposals; parameter arithmetic = lab-verified; validation-budget claim = conditional/machine-dependent; P-521 “~75%” = unverified; classical break = claimed/undemonstrated; Vitalik-Bitcoin-Taproot-opcode summary = still unverified (no primary located).
+
 ## To be added (with attribution + verification task)
 
 - Charging/burning proposals for exposed coins (deadline options) — positions exist across developer forums; each needs its author's own text and a `migration-options.md` cross-reference.

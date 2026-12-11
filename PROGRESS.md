@@ -4,6 +4,10 @@ Public build log for `bitcoin-pqc-lab`. Newest first. Every entry links its evid
 
 ---
 
+## 2026-12-11 — Paper: classical curve bumps vs quantum claims
+
+- **Shipped:** `docs/bk-curves-and-classical-break-claims.md` — bk383/bk511 + SHRINCS + Tripwire drafts verified from primaries, parameters independently rechecked in pure Python, libbkcurves benched locally (M4: bk383 2.59× under weight; bk511 asm 4.39× over its 195 ceiling — budget claim conditional, as the draft concedes), Delving 3338 fetched (186 posts), BN254 post tested (k=12→3,048-bit ✓; $/power unverified; classical≠quantum), Lightning screenshot unverified. Discussion entry added.
+
 ## 2026-12-10 (late) — Position paper: rewrite or patch?
 
 - **Shipped:** `docs/rewrite-or-patch.md` — labelled lab position: no fresh AI/quantum rewrite of Bitcoin Core. Patch the lock, don't demolish the house. Quantum breaks signatures, not UTXO/PoW/networking; a rewrite risks consensus bugs and chain loss; staged P2MR/PQC steps keep the proven foundation. Linked from INDEX + FAQ so first-time readers get it in one page.

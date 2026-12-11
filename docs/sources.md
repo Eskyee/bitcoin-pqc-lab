@@ -43,3 +43,18 @@ Checked 2026-12-10.
 ## Method note
 
 arXiv identifiers in this repository were resolved by title search against the arXiv API and the title page of each PDF was checked before citation. Two initially-guessed identifiers (1712.05501, 1712.07278) resolved to unrelated mathematics papers and were discarded. Any future addition follows the same rule: find by title, open page 1, confirm authors/title, then cite.
+
+## Classical-bump draft pack + Delving 3338 (checked 2026-12-11)
+
+| ID | Document | Used for | Status |
+| --- | --- | --- | --- |
+| bk-curves draft | Brandon Black, *bk383 and bk511 Elliptic Curves*, draft BIP (`rbitcoin-org/bips`, branch `bk-tapscript` / `rbtc/pq-outline`) | Curve parameters, selection rule, parity-bit encoding, security table | Draft proposal — parameters lab-rechecked 2026-12-11 |
+| bk-schnorr draft | Brandon Black, *Schnorr Signatures over bk383 and bk511*, draft BIP (same repo) | Full-point Schnorr, full-width hashing rationale, 2^128 collision caveat | Draft proposal |
+| bk-tapscript draft | Brandon Black, *bk383 and bk511 Public Keys in Tapscript*, draft BIP (same repo) | Weights 147/195, validation-budget goals/caveats, 49-byte residual case | Draft proposal — weights machine-conditional |
+| libbkcurves | `rbitcoin-org/libbkcurves` @ `068619a` (libsecp256k1 port) + local `bk/bench.sh` run (Apple M4, clang, tests passed) | bk383 2.59× / bk511 asm 4.39× vs secp256k1 parse+verify | Lab-measured 2026-12-11; see paper §A3 |
+| CHECKSHRINCS draft | Brandon Black, *OP_CHECKSHRINCS: SHRINCS Signatures in Tapscript*, draft BIP (same repo) | Opcodes 0xd2–0xd4, 49-byte keys, 548–5,778 B sigs, weight 500 provisional | Draft proposal |
+| SHRINCS spec | conduition, Heilman, Kudinov, Kurbatov, Nick, remix7531 — *SHRINCS: A Compact Hash-Based Signature Scheme* v0.2.0 (`SHRINCS/bips`, pinned `7bfbd44`) | Stateful FXMSS + stateless SLH-DSA-like fallback, category-1 target, sizes | Draft spec, fetched 2026-12-11. bitcoin/bips#2407 pin did NOT resolve via API — unverified link |
+| Tripwire draft | Brandon Black, *OP_TRIPWIRE: Opt-in Disabling of Broken Key Types in Tapscript*, draft BIP (`rbtc/pq-outline`) | Opt-in dead-key semantics, NUMS trip outputs, non-confiscation rationale | Draft proposal |
+| Delving 3338 | AntoineP et al., *Design for a Bitcoin cryptography upgrade*, Delving Bitcoin topic 3338 (186 posts fetched) | P2MR+SHRINCS+P-521 design, Tripwire expectation, objections (proof demand, nonce bias, confiscation) | Forum proposal/discussion — attributed, not consensus |
+
+Social posts (EV_Trapper BN254 thread, DocumentingBTC Lightning screenshot) are **not** in this table by design: filed in `research/community-discussion.md` / tested in `docs/bk-curves-and-classical-break-claims.md` §A6–A7 with unverified figures labelled.

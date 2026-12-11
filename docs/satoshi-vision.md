@@ -67,7 +67,7 @@ With an honest caveat: "Some linking is still unavoidable with multi-input trans
 
 Storage was considered in the same spirit (§7): old blocks can be compacted/pruned, and even keeping all headers costs only ~4.2 MB/year at 10-minute blocks — "storage should not be a problem" under 2008 growth assumptions (§7).
 
-**Lab reading:** activation legitimacy in this vision comes from the node's choice to extend a chain, not from a foundation's announcement. A PQC migration that needs a flag-day, a trusted coordinator, or mandatory identity fails the simplicity/churn test even if its cryptography is perfect. Soft-fork-shaped, opt-in steps (new output types) fit the vision's mechanics; hard deadlines are the ones that strain it — see [decision paper](docs/decision-paper.md) activation analysis.
+**Lab reading:** activation legitimacy in this vision comes from the node's choice to extend a chain, not from a foundation's announcement. A PQC migration that needs a flag-day, a trusted coordinator, or mandatory identity fails the simplicity/churn test even if its cryptography is perfect. Soft-fork-shaped, opt-in steps (new output types) fit the vision's mechanics; hard deadlines are the ones that strain it — see [decision paper](decision-paper.md) activation analysis.
 
 ## Broken down: what each pillar means for the future
 

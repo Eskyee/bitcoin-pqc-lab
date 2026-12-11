@@ -35,6 +35,7 @@
 - [Signatures vs KEMs: why Bitcoin needs the left column](docs/signatures-vs-kem.md)
 - [Satoshi's original vision — and what it means for the future](docs/satoshi-vision.md)
 - [Rewrite Bitcoin Core from scratch, or patch it?](docs/rewrite-or-patch.md)
+- [Classical curve bumps vs quantum: bk383/bk511, P-521, SHRINCS, Tripwire, BN254 claims tested](docs/bk-curves-and-classical-break-claims.md)
 - [FAQ for public readers](FAQ.md)
 
 ## Research notes (evidence trail)
