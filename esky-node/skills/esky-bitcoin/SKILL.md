@@ -75,3 +75,24 @@ testnet is the sandbox for `docs/address-types.md` in bitcoin-pqc-lab:
 classify UTXOs by script type — P2PKH/P2PK expose pubkeys (quantum-exposed
 now), P2WPKH/P2SH-P2WPKH/P2TR do not until spent. `bitcoin_utxos` returns
 `script_type` + `pubkey_exposed` per UTXO for exactly this analysis.
+
+## Regtest sandbox (Phase 1 testing, added 2026-12-11)
+
+Private local chain for wallet/UTXO/send tests — mine your own coins, no network.
+
+| Thing | Value |
+|---|---|
+| Datadir | `~/esky-bitcoin/regtest-data` (`regtest=1`, `listen=0`, `[regtest]` rpc 18443) |
+| Controller | `~/esky-bitcoin/bin/bitcoin-regtest.sh start|stop|status|mine [n]|balance|wallet` |
+| Wallet | `esky-regtest` (descriptor) |
+| App pointing | `BITCOIN_RPC_PORT=18443 BITCOIN_RPC_PASSWORD=$(cat ~/esky-bitcoin/regtest-rpc-password.txt) node src/server.mjs` |
+
+Verified flow: mine 101 → 50 spendable (100-block maturity) → fund bech32/legacy/p2sh-segwit → `listunspent` shows script types with `pubkey_exposed=true` ONLY for P2PKH → send + mine → confirmations increment. Taproot needs descriptor import (`getnewaddress … bech32` gives P2WPKH, not P2TR — use `importdescriptors` with a tr() descriptor).
+
+## Testnet4 switch (pending Esky's go)
+
+Ecosystem moved to testnet4 (BIP 442); major faucets (testnet-faucet.com)613
+send testnet4 only. Switch = `testnet=4` + `[testnet4]` conf section +
+fresh datadir + resync. Never auto-switch: Esky decides. Full steps in
+`esky-node/PLAN.md` §10. Verify testnet4 genesis from Core source/docs
+before citing — do not trust memory for hashes.

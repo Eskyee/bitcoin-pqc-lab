@@ -139,3 +139,24 @@ Why MCP: it's the timing wedge. AI agents are exploding *now* and every
 one of them needs ground-truth chain reads. Shipping an MCP server on a
 self-verified node puts Esky Studio in that stack at the ground floor —
 for $0, from this Mac.
+
+## 10. Networks — testnet3 vs testnet4 (decided 2026-12-11)
+
+The public node started on **testnet3** (genesis `000000000933ea01…`).
+The ecosystem is migrating to **testnet4** (BIP 442, genesis
+`00000000da84f2fc…` — verify before use): faucets, signet tooling and
+new work target testnet4. Testnet3 coins from testnet4 faucets are
+invisible to a testnet3 node.
+
+**Switch plan (when Esky says go — not automatic):**
+1. Stop testnet3 node; keep its datadir as-is (archive, never delete silently).
+2. `testnet=4` (Core 28.1 supports `-testnet4` / `[testnet4]` conf section), fresh datadir `data4/`.
+3. `[testnet4]` section carries `rpcbind/rpcallowip/rpcport` (same gotcha as [test]/[regtest]).
+4. Resync (~10 min at observed rates: 4.6M testnet3 headers in ~7 min).
+5. New wallet `esky-testnet4`; faucets now work (browser, human-paced — anti-bot widgets are respected, never bypassed programmatically).
+
+**Regtest (active now for Phase 1 testing):** private chain, own datadir
+`~/esky-bitcoin/regtest-data`, port 18443, `listen=0`. Mine with
+`generatetoaddress`. Coinbase maturity 100 blocks. Used to prove
+wallet/UTXO/PQC-classification/send flows at zero cost before touching
+any public network.
