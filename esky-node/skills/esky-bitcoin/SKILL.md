@@ -1,0 +1,77 @@
+---
+name: esky-bitcoin
+description: Operate Esky Studio's local Bitcoin testnet node via the esky-node API and MCP server. Use for chain status, blocks, fees, wallet balance/addresses, UTXO/PQC exposure questions, or starting/stopping the node. TESTNET + localhost only — never mainnet, never expose RPC.
+---
+
+# Esky Bitcoin Node
+
+Own-node Bitcoin layer for Esky Studio. Testnet3 only, pruned 2 GB, runs on
+this Mac at zero hosting cost. Code: `bitcoin-pqc-lab/esky-node/` (GitHub:
+Eskyee/bitcoin-pqc-lab). Binaries+data: `~/esky-bitcoin/` (never committed).
+
+## Hard rules (non-negotiable)
+
+1. **Testnet only.** Mainnet needs Esky's explicit yes, a separate node, separate everything.
+2. **Localhost only.** RPC `127.0.0.1:18332`, app `127.0.0.1:8787`. Never bind `0.0.0.0`, never port-forward.
+3. **No secrets in chat/repo.** RPC password lives in `~/esky-bitcoin/data/bitcoin.conf` (0600). Code reads it; agents never print it.
+4. **Prune stays 2048.** Never raise it casually; never switch to archive without Esky's decision.
+5. **Honest states.** While syncing, `blocks=0` with headers climbing is the truth. Never claim "synced" until `initialblockdownload=false`.
+
+## Layout (verified 2026-12-11)
+
+| Path | What |
+|---|---|
+| `~/esky-bitcoin/node/bin/bitcoind` | Bitcoin Core 28.1.0 arm64 (SHA256 `abf4d2f7…`, ad-hoc codesigned — tarball ships unsigned; `codesign -s - --force` fixes Gatekeeper kill) |
+| `~/esky-bitcoin/data/bitcoin.conf` | `testnet=1 prune=2048 server=1 txindex=0 blockfilterindex=1 peerblockfilters=1 dbcache=450`; `[test]` section holds `rpcbind/rpcallowip/rpcport=18332` |
+| `~/esky-bitcoin/bin/bitcoin-testnet.sh` | `start stop status sync log balance address` |
+| `bitcoin-pqc-lab/esky-node/src/` | `rpc.mjs` (client) · `server.mjs` (API+dashboard) · `dashboard.mjs` (site design tokens) · `insights.mjs` (health) · `mcp.mjs` (MCP server) |
+| Existing mainnet Knots dir | `~/Library/Application Support/Bitcoin` (prune=1000, Sept 2026) — separate, untouched |
+
+## Gotchas learned the hard way
+
+- **Testnet `[test]` section:** `rpcbind`/`rpcport`/`rpcallowip` in the global
+  section make Core refuse to start ("only applied on test network when in
+  [test] section"). Put them under `[test]` when `testnet=1`.
+- **Unsigned macOS tarball:** `bitcoind` exits 137 silently until `codesign -s - --force` on each binary. Done once, persists.
+- **Prune + txindex conflict:** `txindex=1` with `prune>0` is rejected. We use `txindex=0` + `blockfilterindex=1` (BIP158 filters enable `scanblocks` descriptor scanning without an index).
+- **Pruned lookups:** `getrawtransaction`/`getblock` for pruned heights fail
+  ("Block not available (pruned)"). Check `pruneheight` in `getblockchaininfo` first; answer honestly.
+- **Sync phases:** pre-sync (log-only, RPC shows 0/0) → headers land
+  (headers climb, blocks 0) → blocks download+validate → `ibd=false`.
+- **Wallet:** descriptor wallet auto-created on first `getbalance`-family
+  call via RPC? No — Core 28 needs `createwallet` if absent; `getnewaddress`
+  errors until a wallet exists. Check `listwallets` before assuming.
+- Dashboard logos/tokens: match eskystudio.space `.shell`/`.page-hero`/`.cta-band`,
+  one `.shell` only, tokens `--bg #10110f --lime #c8f169`, Space Grotesk/DM Sans/DM Mono.
+
+## Query paths (prefer MCP, then API, then CLI)
+
+**MCP** (`esky-bitcoin` server, stdio `node src/mcp.mjs`): tools
+`bitcoin_status`, `bitcoin_tip`, `bitcoin_block`, `bitcoin_fees`,
+`bitcoin_balance`, `bitcoin_new_address`, `bitcoin_utxos`,
+`bitcoin_transaction`, `bitcoin_mempool`, `bitcoin_peers`.
+Wire-up: `openclaw mcp set esky-bitcoin '{"command":"node","args":["<abs path>/src/mcp.mjs"]}'`
+then `openclaw mcp probe esky-bitcoin`. Also in `config/mcporter.json` for mcporter.
+
+**HTTP API** (`npm start` in esky-node → :8787): `GET /` dashboard,
+`GET /api/status`, `GET /api/block?height=N|?hash=H`, `GET /api/utxos`,
+`GET /api/fees`, `GET /api/address`, `GET /api/tx?txid=…`, `GET /health`.
+
+**CLI:** `~/esky-bitcoin/bin/bitcoin-testnet.sh start|stop|status|sync|log|balance|address`
+or `bitcoin-cli -datadir=~/esky-bitcoin/data -testnet <method>`.
+
+## RPC map (Core 28.1, grouped)
+
+- Chain: `getblockchaininfo getblockhash getblock getblockheader getchaintxstats getdeploymentinfo verifychain`
+- Mempool/fees: `getmempoolinfo getrawmempool estimatesmartfee getmempoolentry`
+- Network: `getnetworkinfo getpeerinfo getconnectioncount ping`
+- Wallet: `getbalance listunspent getnewaddress listtransactions listsinceblock signmessage verifymessage`
+- Raw tx: `createrawtransaction fundrawtransaction signrawtransactionwithkey sendrawtransaction testmempoolaccept decoderawtransaction`
+- Prune-aware scans: `scanblocks` (BIP158) preferred over `scantxoutset` on pruned nodes.
+
+## PQC lens (why this node exists beyond data)
+
+testnet is the sandbox for `docs/address-types.md` in bitcoin-pqc-lab:
+classify UTXOs by script type — P2PKH/P2PK expose pubkeys (quantum-exposed
+now), P2WPKH/P2SH-P2WPKH/P2TR do not until spent. `bitcoin_utxos` returns
+`script_type` + `pubkey_exposed` per UTXO for exactly this analysis.

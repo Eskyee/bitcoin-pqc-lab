@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "esky-bitcoin": {
+      "command": "node",
+      "args": ["/Users/raveculture/Documents/Apps im building/bitcoin-pqc-lab/esky-node/src/mcp.mjs"],
+      "env": {}
+    }
+  }
+}

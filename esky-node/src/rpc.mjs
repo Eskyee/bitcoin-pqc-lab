@@ -60,4 +60,8 @@ export const node = {
   },
   walletBalance: () => rpc("getbalance"),
   newAddress: (label = "esky-testnet") => rpc("getnewaddress", [label, "bech32"]),
+  balances: () => rpc("getbalances"),
+  utxos: () => rpc("listunspent", [0, 9999999]),
+  rawTransaction: (txid) => rpc("getrawtransaction", [txid, true]),
+  feeEstimate: (blocks = 6) => rpc("estimatesmartfee", [blocks, "ECONOMICAL"]),
 };

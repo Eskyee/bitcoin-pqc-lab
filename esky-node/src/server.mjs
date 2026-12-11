@@ -2,9 +2,10 @@
 // Run: node src/server.mjs  →  http://127.0.0.1:8787
 // TESTNET ONLY. Localhost only. No keys leave this Mac.
 import { createServer } from "node:http";
-import { node } from "./rpc.mjs";
+import { node, rpc } from "./rpc.mjs";
 import { assessNode, maybeLlmSummary } from "./insights.mjs";
 import { DASHBOARD } from "./dashboard.mjs";
+import { scriptType, pubkeyExposed } from "./scriptTypes.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 
@@ -30,6 +31,17 @@ const routes = {
     if (!height && !hash) return json(res, 400, { error: "Pass ?height=N or ?hash=…" });
     const blk = hash ? await node.block(hash) : await node.blockByHeight(Number(height));
     return json(res, 200, { hash: blk.hash, height: blk.height, time: new Date(blk.time * 1000).toISOString(), txcount: blk.tx.length, size: blk.size, weight: blk.weight, difficulty: blk.difficulty, txs: blk.tx.slice(0, 25) });
+  },
+  "GET /api/utxos": async (req, res) => {
+    const utxos = await node.utxos();
+    return json(res, 200, { count: utxos.length, utxos: utxos.map((u) => ({ txid: u.txid, vout: u.vout, amount_tbtc: u.amount, address: u.address, confirmations: u.confirmations, script_type: scriptType(u.scriptPubKey), pubkey_exposed: pubkeyExposed(u.scriptPubKey) })) });
+  },
+  "GET /api/fees": async (req, res) => {
+    const out = {};
+    for (const [k, n] of [["next_block", 1], ["six_block", 6], ["25_block", 25]]) {
+      try { const e = await node.feeEstimate(n); out[k] = { sat_per_vbyte: (e.feerate ?? 0) * 1e8 }; } catch (err) { out[k] = { error: String(err.message || err) }; }
+    }
+    return json(res, 200, out);
   },
   "GET /api/address": async (req, res) => {
     const address = await node.newAddress("esky-studio-testnet");
