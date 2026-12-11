@@ -4,6 +4,12 @@ Public build log for `bitcoin-pqc-lab`. Newest first. Every entry links its evid
 
 ---
 
+## 2026-12-11 — Research watch: reported SHRINCSnet multisig proof of concept
+
+- **Attributed announcement:** jarolrod reports what he believes is the first SHRINCS multisig spend on SHRINCSnet, using locally coordinated RoundTable wallets with Nostr carrying signatures and SHRINCS state. [Report](https://x.com/BitcoinMagazine/status/2131451916903133642). The multisig specification is still to follow in the announcement; “first” remains the developer’s claim.
+- **Transaction artifact checked:** [`82fdd616…57367e`](https://mempool.shrincsnet.com/tx/82fdd6163ef95bd4cda32501c1d675a5f3f87832a212ea7c179e5bada257367e) is confirmed in SHRINCSnet block **623** (2026-12-09 20:31:04 UTC): **366,136 B / 366,418 WU**, one `v2_p2mr` input and one output. Its raw witness has **502 items: 500 × 678 B, one 25,500 B item and one 33 B item**. This establishes inclusion on the prototype network from its explorer; it is not yet an independent lab validation of the custom consensus implementation or proof of the signer policy from the forthcoming spec.
+- **Lab assessment:** a proof-of-concept multisig spend is useful execution evidence, not a deployed Bitcoin mainnet rule, NIST endorsement, activation plan, or migration solution. The hard part is consensus to activate support and deliberate migration of coins with exposed keys: policy and coordination timelines are measured in **years, not commits**. Track the unresolved work in [open questions](docs/open-questions.md), the [migration decision paper](docs/decision-paper.md), and the [SHRINCS evidence review](docs/bk-curves-and-classical-break-claims.md).
+
 ## 2026-12-11 — Paper: classical curve bumps vs quantum claims
 
 - **Shipped:** `docs/bk-curves-and-classical-break-claims.md` — bk383/bk511 + SHRINCS + Tripwire drafts verified from primaries, parameters independently rechecked in pure Python, libbkcurves benched locally (M4: bk383 2.59× under weight; bk511 asm 4.39× over its 195 ceiling — budget claim conditional, as the draft concedes), Delving 3338 fetched (186 posts), BN254 post tested (k=12→3,048-bit ✓; $/power unverified; classical≠quantum), Lightning screenshot unverified. Discussion entry added.
