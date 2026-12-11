@@ -34,6 +34,23 @@ Source: Brandon Cryderman, *The Security Inversion: Why Premature Post-Quantum M
 - Forum threads whose content could not be verified at the cited URL (one attempted fetch during the 2026-12-10 sweep redirected to an unrelated thread; discarded rather than cited).
 - AI-generated summaries — including this lab's own. If a claim matters, open the paper.
 
+### Ethereum pqai: pq-orbit + EIP-8288 (verified primaries, Dec 2026)
+
+Two distinct Ethereum items were supplied/asserted in chat on 2026-12-11 and must not be conflated with a Bitcoin proposal:
+
+1. **pq-orbit (Ethlabs note, 2026-12-10, Ethereum Magicians #30718 — primary fetched).** Co-authored by Francesco, Barnabé and Caspar; Vitalik is listed among contributors giving input, with an explicit note that opinions are Ethlabs' own. Proposal: replace BLS validator signatures with leanXMSS (~2.2 KB vs 96 B BLS, ~23×, no native aggregation) and cap attesters per epoch (early indications 8k–16k) via a core (largest validators) + rotating orbit, targeting Q1 2027 as a stepping stone to leanVM. Reddit/thread caveats already visible in-thread: economic security/finality weight concentrates in core; leanXMSS is stateful, so backup/restore/failover freshness guarantees matter operationally.
+2. **EIP-8288 (Buterin + Coratger, Draft, created 2026-06-03 — EIP page fetched).** "In-mempool signature and proof aggregation": EIP-8141 frame dependencies `(scheme, data_hash, verification_key_hash)` aggregated off-chain into a single recursive STARK required for block validity; schemes include leanSPHINCS (0x10) and leanSTARK (0x11). Motivation (EIP's own numbers): hash-based sigs ~2–3 kB / 150k–200k gas, STARKs >128 kB — aggregation is the size fix. Thread (#28723, fetched) shows the live objections: omission accountability (valid included ≠ complete admitted set), binding `deps` to transactions/`AGGREGATED_VK`, and Vitalik's stated preference for a minimal hash-only base layer.
+
+**NOT verified in this lab session:** (a) the user-pasted "sprint an I* with EIP-8288 + leanPCS by June / CROPS privacy / leave leanSPHINCS out initially" text — no primary post located (web search provider error; Magicians search found EIP-8288/leanPCS references but not that sprint text); file as user-supplied, unverified. (b) The X-summarised "Vitalik Bitcoin path: new Taproot version removing EC key path + opcode for SPHINCS (spelled SHRINCS in the summary), no paternalism" — no primary Vitalik Bitcoin post located this session; treat as social summary only. Note: EIP-8288 explicitly chose a frame mode *instead of* an EVM opcode in its rationale headings — do not import "opcode" language into Bitcoin claims without a Bitcoin primary.
+
+**Theory test against THIS lab's measured numbers (#5/#6, rerun 2026-12-11: all MATCH):**
+- Size thesis **supported**: raw PQ signatures are 2–3 kB-class (SLH-DSA-128s measured 7,856 B here; EIP-8288 quotes ~2–3 kB leanSPHINCS) vs 64 B Schnorr — aggregation/sampling is unavoidable at validator-set scale, exactly pq-orbit's premise. Our fee-economics page reaches the analogous Bitcoin conclusion (throughput collapses 23×–725× without mitigation).
+- "Leave leanSPHINCS aggregation out first, bound risk to opt-in users" is **consistent with staged/opt-in migration** in `docs/decision-paper.md`, but the lab cannot verify Vitalik proposed that staging for Ethereum, let alone Bitcoin.
+- Stateful XMSS risk is real in *both* designs' neighbourhoods: state reuse across backup/failover can leak keys. SLH-DSA (stateless FIPS 205) avoids that specific hazard at large size/slow-sign cost — a genuine trade, not a free win either way.
+- Bitcoin relevance is by analogy only: Bitcoin has no validator attestation set to sample down to 8k–16k; its analogue pressure is block weight/fees and mempool race, not epoch attester counts. Import the lesson (aggregation/sampling trade-offs), not the mechanism.
+
+**Verification task for contributors:** locate primaries for (a) and (b) above (exact post URLs), then upgrade/downgrade these labels. Until then: pq-orbit + EIP-8288 = verified Ethereum primaries; sprint/leanPCS-by-June + Bitcoin-Taproot-opcode summary = unverified.
+
 ## To be added (with attribution + verification task)
 
 - Charging/burning proposals for exposed coins (deadline options) — positions exist across developer forums; each needs its author's own text and a `migration-options.md` cross-reference.
