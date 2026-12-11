@@ -98,3 +98,4 @@ Public build log for `bitcoin-pqc-lab`. Newest first. Every entry links its evid
 | — | Post-2017 ECDLP circuits beyond Hän er et al. | Race table current to Sep 2026; keep updating. |
 
 **Coming next (weekly):** Thursday share posts in [Discussions](https://github.com/Eskyee/bitcoin-pqc-lab/discussions). Star/watch to follow.
+policy-test 2026-12-11T22:50:24Z
