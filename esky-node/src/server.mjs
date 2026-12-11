@@ -40,9 +40,11 @@ const routes = {
     return json(res, 200, { count: utxos.length, utxos: utxos.map((u) => ({ txid: u.txid, vout: u.vout, amount_tbtc: u.amount, address: u.address, confirmations: u.confirmations, script_type: scriptType(u.scriptPubKey), pubkey_exposed: pubkeyExposed(u.scriptPubKey) })) });
   },
   "GET /api/fees": async (req, res) => {
-    const out = {};
+    // Flat scalars (sat/vB) — the shape the site strip + widget consume.
+    // 0/null means "no estimate yet" (node still syncing), shown honestly.
+    const out = { unit: "sat/vB", source: "your own node — estimatesmartfee", generatedAt: new Date().toISOString() };
     for (const [k, n] of [["next_block", 1], ["six_block", 6], ["25_block", 25]]) {
-      try { const e = await node.feeEstimate(n); out[k] = { sat_per_vbyte: (e.feerate ?? 0) * 1e8 }; } catch (err) { out[k] = { error: String(err.message || err) }; }
+      try { const e = await node.feeEstimate(n); out[k] = e.feerate ? Number((e.feerate * 1e8).toFixed(2)) : null; } catch { out[k] = null; }
     }
     return json(res, 200, out);
   },

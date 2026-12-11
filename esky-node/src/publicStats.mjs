@@ -44,7 +44,7 @@ export const FEE_WIDGET_JS = `/* Esky Studio fee widget — embeds live-ish esti
   fetch(new URL("/api/fees", document.currentScript.src))
     .then(function(r){ return r.json(); })
     .then(function(f){
-      function fmt(v){ return v == null ? "n/a" : v + " sat/vB"; }
+      function fmt(v){ if(v && typeof v==="object"){ v = v.sat_per_vbyte ?? null; } return v == null ? "n/a" : v + " sat/vB"; }
       el.innerHTML = "Next block: <b>"+fmt(f.next_block)+"</b> · ~1h: <b>"+fmt(f.six_block)+"</b> · ~1d: <b>"+fmt(f["25_block"])+"</b><br><span style='opacity:.6'>"+f.source+"</span>";
     })
     .catch(function(){ el.textContent = "Fee estimates unavailable (node syncing)."; });
