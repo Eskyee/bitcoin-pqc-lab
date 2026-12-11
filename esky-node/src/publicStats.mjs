@@ -9,7 +9,7 @@ export async function publicStats() {
     node.blockchainInfo(), node.networkInfo(), node.mempoolInfo(),
   ]);
   return {
-    network: "testnet3",
+    network: chain.chain,
     generatedAt: new Date().toISOString(),
     height: chain.blocks,
     headers: chain.headers,

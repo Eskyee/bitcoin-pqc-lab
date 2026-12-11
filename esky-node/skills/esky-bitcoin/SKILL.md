@@ -108,3 +108,19 @@ before citing — do not trust memory for hashes.
 - `classroom/` — regtest lesson runner; `demo/agent-invoice.mjs` — agent pay/confirm/receipt flow.
 - Design: every HTML surface uses site tokens (--bg #10110f, --lime #c8f169,
   Space Grotesk/DM Sans/DM Mono, one .shell 1440px@6.2vw). Audit before shipping UI.
+
+## Testnet4 node (added 2026-12-11)
+
+Parallel to testnet3 (untouched, still syncing). Core 28.1 `-testnet4`:
+P2P 48333, RPC 48332 under `[testnet4]` section (wallet= line also must be
+in-section). Datadir `~/esky-bitcoin/data4`, password
+`~/esky-bitcoin/testnet4-rpc-password.txt`, wallet `esky-testnet4`
+(created; bech32m available natively). Controller:
+`~/esky-bitcoin/bin/bitcoin-testnet4.sh start|stop|status|sync|log|balance|wallet`.
+Sync is fast (166k headers). Faucet funding needs a human browser
+(anti-bot widgets respected) — addresses: see wallet labels esky-t4-*.
+App pointing: BITCOIN_RPC_PORT=48332 + testnet4 password file + BITCOIN_WALLET=esky-testnet4.
+
+Site stats strip (bitcoin-pqc-lab-site): `/node-stats.json` + `/node-fees.json`
+static snapshots in static/, refreshed by regenerating from esky-node
+/api/public + /api/fees before deploy.sh. Public-safe only — never wallet data.
