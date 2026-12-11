@@ -28,6 +28,10 @@ h3{font:600 22px var(--display);margin:0 0 9px}
 .stat .l{font:11px var(--mono);letter-spacing:1.7px;color:var(--muted);text-transform:uppercase}
 .stat .n{font:600 34px var(--display);letter-spacing:-1.5px;margin-top:6px}
 .stat .s{color:var(--muted);font-size:13px}
+.nets{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.net{font:11px var(--mono);letter-spacing:1.7px;text-transform:uppercase;padding:10px 16px;border:1px solid var(--line);border-radius:3px;background:transparent;color:var(--muted);cursor:pointer}
+.net:hover{border-color:var(--lime);color:var(--lime)}
+.net.on{background:var(--lime);color:#171a12;border-color:var(--lime);font-weight:700}
 .bar{height:8px;background:var(--panel2);border:1px solid var(--line);margin:14px 0 6px}
 .bar i{display:block;height:100%;background:var(--lime);transition:width .6s}
 .finding{border-top:1px solid var(--line);padding:16px 0}
@@ -48,12 +52,13 @@ footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--muted);f
     <div class="eyebrow">Esky Studio · Local testnet node</div>
     <h1>Your own verified view of Bitcoin.</h1>
     <p class="lede">A pruned testnet node on this Mac, read through a local API — no explorer trusted, no hosting bill. Testnet coins are worthless by design; that's what makes it a free sandbox.</p>
+    <div class="nets" id="nets" role="tablist" aria-label="Network"></div>
     <p style="color:var(--muted);font-family:var(--mono);font-size:13px">LAST UPDATED <span id="when">—</span></p>
   </div>
 
   <div class="section" style="padding-top:0;border-top:0">
     <div class="cards">
-      <div class="stat"><div class="l">Block height</div><div class="n" id="h">…</div><div class="s">testnet3 best block</div></div>
+      <div class="stat"><div class="l">Block height</div><div class="n" id="h">…</div><div class="s" id="hlab">best block</div></div>
       <div class="stat"><div class="l">Headers</div><div class="n" id="hd">…</div><div class="s">fully verified, always kept</div></div>
       <div class="stat"><div class="l">Peers</div><div class="n" id="p">…</div><div class="s">testnet network</div></div>
       <div class="stat"><div class="l">Mempool</div><div class="n" id="m">…</div><div class="s">pending transactions</div></div>
@@ -99,20 +104,22 @@ footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--muted);f
   </div>
   <p id="addrnote" style="color:var(--muted);font-family:var(--mono);font-size:13px;word-break:break-all"></p>
 
-  <footer>Esky Studio · local testnet only · RPC 127.0.0.1:18332 · API <code>/api/status</code> <code>/api/block?height=N</code> <code>/api/address</code></footer>
+  <footer>Esky Studio · local only (regtest/testnet4/testnet3) · API <code>/api/status</code> <code>/api/block?height=N</code> <code>/api/address</code></footer>
 </div>
 <script>
+let NET=new URLSearchParams(location.search).get('net')||localStorage.getItem('esky-net')||'regtest';
+function q(u){return u+(u.includes('?')?'&':'?')+'net='+encodeURIComponent(NET)}
 async function load(){
   try{
-    const r=await (await fetch('/api/status')).json();
+    const r=await (await fetch(q('/api/status'))).json();
     h.textContent=r.chain.blocks.toLocaleString(); hd.textContent=r.chain.headers.toLocaleString();
-    p.textContent=r.network.connections; m.textContent=r.mempool.size.toLocaleString();
+    p.textContent=(r.networkInfo||r.network).connections; m.textContent=r.mempool.size.toLocaleString();
     d.textContent=(r.chain.size_on_disk/1e9).toFixed(2)+' GB';
     b.textContent=(r.balance==null?'—':r.balance)+' tBTC';
     pct.textContent=r.assessment.syncPct+'%'; bar.style.width=Math.min(100,r.assessment.syncPct)+'%';
     syncnote.textContent=r.chain.initialblockdownload
       ? 'Initial block download — headers verify fast, blocks follow. Honest numbers: no fake 100%.'
-      : 'Fully synced. This is your own verified tip of testnet.';
+      : 'Fully synced ('+r.network+'). This is your own verified tip.';
     f.innerHTML=r.assessment.findings.map(x=>'<div class="finding"><span class="t '+x.level+'">● '+x.title+'</span><p>'+x.detail+'</p></div>').join('');
     v.textContent=r.assessment.verdict+(r.llmSummary?' '+r.llmSummary:'');
     when.textContent=new Date().toLocaleString();
@@ -126,7 +133,7 @@ async function newAddr(btn){
 }
 async function analyse(){
   try{
-    const r=await (await fetch('/api/analyse')).json();
+    const r=await (await fetch(q('/api/analyse'))).json();
     if(r.error){ anote.textContent=r.error; return; }
     exn.textContent=r.totals.exposed_now.count+' UTXO'; exns.textContent=r.totals.exposed_now.tbtc+' tBTC ('+r.totals.exposed_now.percent+'%)';
     exa.textContent=r.totals.exposed_at_spend.count+' UTXO'; exas.textContent=r.totals.exposed_at_spend.tbtc+' tBTC ('+r.totals.exposed_at_spend.percent+'%)';
@@ -135,5 +142,13 @@ async function analyse(){
     anote.textContent=Object.entries(r.by_script_type).map(([k,v])=>v+'× '+k).join(' · ');
   }catch(e){ anote.textContent='Analyser needs the node + a loaded wallet.'; }
 }
-load(); analyse(); setInterval(load,15000);
+async function initNets(){
+  try{
+    const d=await (await fetch('/api/networks')).json();
+    nets.innerHTML=d.networks.map(n=>'<button class="net'+(n.key===NET?' on':'')+'" data-k="'+n.key+'" role="tab">'+n.label+'</button>').join('');
+    nets.querySelectorAll('.net').forEach(b=>b.onclick=()=>{NET=b.dataset.k;localStorage.setItem('esky-net',NET);nets.querySelectorAll('.net').forEach(x=>x.classList.toggle('on',x===b));load();analyse();});
+    if(!NET) NET=d.default;
+  }catch(e){}
+}
+initNets(); load(); analyse(); setInterval(load,15000);
 </script></body></html>`;

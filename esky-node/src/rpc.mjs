@@ -46,6 +46,26 @@ export async function rpc(method, params = [], cfg = loadConfig(), walletPath = 
   return body.result;
 }
 
+export function nodeFor(cfg) {
+  const R = (method, params = [], walletPath = "") => rpc(method, params, cfg, walletPath);
+  const wp = (wallet) => (wallet ? `/wallet/${encodeURIComponent(wallet)}` : (cfg.wallet ? `/wallet/${encodeURIComponent(cfg.wallet)}` : ""));
+  return {
+    blockchainInfo: () => R("getblockchaininfo"),
+    networkInfo: () => R("getnetworkinfo"),
+    peerInfo: () => R("getpeerinfo"),
+    mempoolInfo: () => R("getmempoolinfo"),
+    block: (hash) => R("getblock", [hash, 2]),
+    blockByHeight: async (height) => { const h = await R("getblockhash", [height]); return R("getblock", [h, 2]); },
+    tip: async () => { const info = await R("getblockchaininfo"); return { height: info.blocks, hash: info.bestblockhash }; },
+    walletBalance: (wallet = "") => R("getbalance", [], wp(wallet)),
+    balances: (wallet = "") => R("getbalances", [], wp(wallet)),
+    utxos: (wallet = "") => R("listunspent", [0, 9999999], wp(wallet)),
+    newAddress: (label = "esky") => R("getnewaddress", [label, "bech32"], wp("")),
+    rawTransaction: (txid) => R("getrawtransaction", [txid, true]),
+    feeEstimate: (blocks = 6) => R("estimatesmartfee", [blocks, "ECONOMICAL"]),
+  };
+}
+
 export const node = {
   blockchainInfo: () => rpc("getblockchaininfo"),
   networkInfo: () => rpc("getnetworkinfo"),

@@ -124,3 +124,14 @@ App pointing: BITCOIN_RPC_PORT=48332 + testnet4 password file + BITCOIN_WALLET=e
 Site stats strip (bitcoin-pqc-lab-site): `/node-stats.json` + `/node-fees.json`
 static snapshots in static/, refreshed by regenerating from esky-node
 /api/public + /api/fees before deploy.sh. Public-safe only — never wallet data.
+
+## Multi-network app (added 2026-12-11)
+
+One dashboard process serves all three local nodes via `?net=`:
+`src/networks.mjs` profiles (regtest 18443 / testnet4 48332 / testnet3 18332),
+each with its own 0600 password file; `nodeFor(cfg)` + `/api/networks`.
+Dashboard switcher pills (site tokens) persist choice in localStorage.
+MCP `bitcoin_status`/`bitcoin_analyse` accept optional `net`.
+Site snapshot refresh: `scripts/refresh-site-snapshot.sh` (regenerates
+node-stats/node-fees from testnet4, commits, deploys via deploy.sh).
+Run it when testnet4 IBD completes; watcher grand-sable also covers testnet3.

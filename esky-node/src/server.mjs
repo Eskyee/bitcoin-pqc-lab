@@ -8,6 +8,8 @@ import { DASHBOARD } from "./dashboard.mjs";
 import { scriptType, pubkeyExposed } from "./scriptTypes.mjs";
 import { analyseUtxos } from "./analyser.mjs";
 import { publicStats, feeWidgetData, FEE_WIDGET_JS } from "./publicStats.mjs";
+import { resolveNetwork, networkList } from "./networks.mjs";
+import { nodeFor } from "./rpc.mjs";
 import { renderReport } from "./report.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
@@ -22,10 +24,13 @@ const json = (res, code, obj) => {
 const routes = {
   "GET /": async (req, res) => { res.writeHead(200, { "Content-Type": "text/html" }); res.end(DASHBOARD); },
   "GET /api/status": async (req, res) => {
-    const [chain, network, mempool] = await Promise.all([node.blockchainInfo(), node.networkInfo(), node.mempoolInfo()]);
+    const url = new URL(req.url, "http://127.0.0.1");
+    const cfg = resolveNetwork(url.searchParams.get("net"));
+    const N = nodeFor(cfg);
+    const [chain, network, mempool] = await Promise.all([N.blockchainInfo(), N.networkInfo(), N.mempoolInfo()]);
     const assessment = assessNode(chain, network, mempool);
-    let balance = null; try { balance = await node.walletBalance(); } catch {}
-    return json(res, 200, { chain, network: { connections: network.connections, version: network.version, subversion: network.subversion, localservicesnames: network.localservicesnames }, mempool, balance, assessment, llmSummary: await maybeLlmSummary(assessment) });
+    let balance = null; try { balance = await N.walletBalance(); } catch {}
+    return json(res, 200, { network: cfg.network, chain, networkInfo: { connections: network.connections, version: network.version, subversion: network.subversion, localservicesnames: network.localservicesnames }, mempool, balance, assessment, llmSummary: await maybeLlmSummary(assessment) });
   },
   "GET /api/block": async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
@@ -44,14 +49,14 @@ const routes = {
     // 0/null means "no estimate yet" (node still syncing), shown honestly.
     const out = { unit: "sat/vB", source: "your own node — estimatesmartfee", generatedAt: new Date().toISOString() };
     for (const [k, n] of [["next_block", 1], ["six_block", 6], ["25_block", 25]]) {
-      try { const e = await node.feeEstimate(n); out[k] = e.feerate ? Number((e.feerate * 1e8).toFixed(2)) : null; } catch { out[k] = null; }
+      try { const e = await nodeFor(resolveNetwork(new URL(req.url, "http://127.0.0.1").searchParams.get("net"))).feeEstimate(n); out[k] = e.feerate ? Number((e.feerate * 1e8).toFixed(2)) : null; } catch { out[k] = null; }
     }
     return json(res, 200, out);
   },
   "GET /api/analyse": async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
     const wallet = url.searchParams.get("wallet") || "";
-    const utxos = await node.utxos(wallet);
+    const utxos = await nodeFor(resolveNetwork(url.searchParams.get("net"))).utxos(wallet || undefined);
     return json(res, 200, analyseUtxos(utxos));
   },
   "GET /api/address": async (req, res) => {
@@ -62,11 +67,15 @@ const routes = {
     const url = new URL(req.url, "http://127.0.0.1");
     const wallet = url.searchParams.get("wallet") || "";
     const holder = url.searchParams.get("holder") || "Wallet holder";
-    const analysis = analyseUtxos(await node.utxos(wallet));
+    const analysis = analyseUtxos(await nodeFor(resolveNetwork(url.searchParams.get("net"))).utxos(wallet || undefined));
     res.writeHead(200, { "Content-Type": "text/html" });
     res.end(renderReport(analysis, { holder }));
   },
-  "GET /api/public": async (req, res) => json(res, 200, await publicStats()),
+  "GET /api/networks": async (req, res) => json(res, 200, { networks: networkList(), default: process.env.BITCOIN_NETWORK || "regtest" }),
+  "GET /api/public": async (req, res) => {
+    const url = new URL(req.url, "http://127.0.0.1");
+    return json(res, 200, await publicStats(resolveNetwork(url.searchParams.get("net"))));
+  },
   "GET /widget/fees.js": async (req, res) => { res.writeHead(200, { "Content-Type": "application/javascript" }); res.end(FEE_WIDGET_JS); },
   "GET /health": async (req, res) => json(res, 200, { ok: true, service: "esky-node", network: "testnet3 (local only)" }),
 };

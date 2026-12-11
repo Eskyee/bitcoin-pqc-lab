@@ -80,3 +80,12 @@ test("report renders analyser numbers and escapes holder input", async () => {
   assert.match(html, /&lt;script&gt;/);
   assert.match(html, /Quantum exposure, measured/);
 });
+
+test("networks resolver: known keys map to ports, unknown falls back to regtest", async () => {
+  const { resolveNetwork, networkList } = await import("../src/networks.mjs");
+  assert.equal(resolveNetwork("testnet4").port, 48332);
+  assert.equal(resolveNetwork("testnet3").port, 18332);
+  assert.equal(resolveNetwork("bogus").network, "regtest");
+  assert.equal(networkList().length, 3);
+  assert.ok(networkList().every((n) => n.port !== 8332)); // never mainnet default
+});

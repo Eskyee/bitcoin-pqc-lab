@@ -2,14 +2,17 @@
 // STRICTLY public values only: height, headers, peers, mempool size, disk.
 // NEVER wallet balances, addresses, UTXOs or fees-from-wallet here.
 // Served at /api/public (JSON) and /widget/fees.js (embeddable script).
-import { node } from "./rpc.mjs";
+import { node, nodeFor } from "./rpc.mjs";
+import { resolveNetwork } from "./networks.mjs";
 
-export async function publicStats() {
+export async function publicStats(cfg = resolveNetwork()) {
+  const N = nodeFor(cfg);
   const [chain, network, mempool] = await Promise.all([
-    node.blockchainInfo(), node.networkInfo(), node.mempoolInfo(),
+    N.blockchainInfo(), N.networkInfo(), N.mempoolInfo(),
   ]);
   return {
-    network: chain.chain,
+    network: chain.chain, // node-reported name (testnet4/regtest/test)
+    profile: cfg.network,
     generatedAt: new Date().toISOString(),
     height: chain.blocks,
     headers: chain.headers,
@@ -23,11 +26,12 @@ export async function publicStats() {
   };
 }
 
-export async function feeWidgetData() {
+export async function feeWidgetData(cfg = resolveNetwork()) {
+  const N = nodeFor(cfg);
   const out = {};
   for (const [k, n] of [["next", 1], ["hour", 6], ["day", 25]]) {
     try {
-      const e = await node.feeEstimate(n);
+      const e = await N.feeEstimate(n);
       out[k] = e.feerate ? Number((e.feerate * 1e8).toFixed(2)) : null;
     } catch { out[k] = null; }
   }
