@@ -62,3 +62,21 @@ test("empty UTXO set is reported honestly, never as 'safe'", () => {
   assert.equal(r.totals.utxo_count, 0);
   assert.match(r.verdict, /Empty UTXO set/);
 });
+
+test("fee widget script references /api/fees and embeds no secrets", async () => {
+  const { FEE_WIDGET_JS } = await import("../src/publicStats.mjs");
+  assert.match(FEE_WIDGET_JS, /\/api\/fees/);
+  assert.doesNotMatch(FEE_WIDGET_JS, /rpcpassword|Authorization|Bearer/i);
+});
+
+test("report renders analyser numbers and escapes holder input", async () => {
+  const { renderReport } = await import("../src/report.mjs");
+  const { analyseUtxos } = await import("../src/analyser.mjs");
+  const html = renderReport(analyseUtxos([
+    { txid: "a", vout: 0, amount: 1, address: "bcrt1pabc", confirmations: 3, spendable: true, scriptPubKey: "5120" + "00".repeat(32) },
+  ]), { holder: "<script>alert(1)</script>" });
+  assert.match(html, /EXPOSED NOW/);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.match(html, /Quantum exposure, measured/);
+});

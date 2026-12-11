@@ -7,6 +7,8 @@ import { assessNode, maybeLlmSummary } from "./insights.mjs";
 import { DASHBOARD } from "./dashboard.mjs";
 import { scriptType, pubkeyExposed } from "./scriptTypes.mjs";
 import { analyseUtxos } from "./analyser.mjs";
+import { publicStats, feeWidgetData, FEE_WIDGET_JS } from "./publicStats.mjs";
+import { renderReport } from "./report.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 
@@ -54,6 +56,16 @@ const routes = {
     const address = await node.newAddress("esky-studio-testnet");
     return json(res, 200, { address, note: "Testnet bech32 address from YOUR wallet. tBTC has no value — use a public testnet faucet." });
   },
+  "GET /api/report": async (req, res) => {
+    const url = new URL(req.url, "http://127.0.0.1");
+    const wallet = url.searchParams.get("wallet") || "";
+    const holder = url.searchParams.get("holder") || "Wallet holder";
+    const analysis = analyseUtxos(await node.utxos(wallet));
+    res.writeHead(200, { "Content-Type": "text/html" });
+    res.end(renderReport(analysis, { holder }));
+  },
+  "GET /api/public": async (req, res) => json(res, 200, await publicStats()),
+  "GET /widget/fees.js": async (req, res) => { res.writeHead(200, { "Content-Type": "application/javascript" }); res.end(FEE_WIDGET_JS); },
   "GET /health": async (req, res) => json(res, 200, { ok: true, service: "esky-node", network: "testnet3 (local only)" }),
 };
 

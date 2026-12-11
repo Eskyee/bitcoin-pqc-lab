@@ -98,3 +98,13 @@ send testnet4 only. Switch = `testnet=4` + `[testnet4]` conf section +
 fresh datadir + resync. Never auto-switch: Esky decides. Full steps in
 `esky-node/PLAN.md` §10. Verify testnet4 genesis from Core source/docs
 before citing — do not trust memory for hashes.
+
+## Tier 1-3 surfaces (added 2026-12-11, commit series)
+
+- `install.sh` — Own Node in a Box (SHA256-verify, codesign, testnet3/4 conf, dry-run mode).
+- `GET /api/public` — public-safe stats ONLY (height/peers/mempool/disk). Never wallet data.
+- `GET /widget/fees.js` — embeddable fee widget; points at `/api/fees`, embeds no secrets.
+- `GET /api/report?wallet=&holder=` — custodian PQC report (print-ready HTML, escapes input).
+- `classroom/` — regtest lesson runner; `demo/agent-invoice.mjs` — agent pay/confirm/receipt flow.
+- Design: every HTML surface uses site tokens (--bg #10110f, --lime #c8f169,
+  Space Grotesk/DM Sans/DM Mono, one .shell 1440px@6.2vw). Audit before shipping UI.
