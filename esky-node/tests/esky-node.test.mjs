@@ -121,3 +121,20 @@ test("guardedSend rejects over-cap and disabled sends before any RPC", async () 
   await assert.rejects(() => guardedSend({ net: "testnet3", address: "x", amount: 0.001 }), /testnet3/);
   if (prev === undefined) delete process.env.BITCOIN_ALLOW_SEND; else process.env.BITCOIN_ALLOW_SEND = prev;
 });
+
+test("auto-pay policy gates refuse without any RPC send", async () => {
+  const { autoPay } = await import("../src/aiFeatures.mjs");
+  const over = await autoPay({ net: "regtest", address: "bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqd3q0s", amount: 0.09, maxAmount: 0.05 });
+  assert.equal(over.paid, false); assert.match(over.reason, /exceeds policy max/);
+  const expired = await autoPay({ net: "regtest", address: "bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqd3q0s", amount: 0.01, invoiceExpiresAt: "2000-01-01T00:00:00Z" });
+  assert.equal(expired.paid, false); assert.match(expired.reason, /expired/);
+  const noSig = await autoPay({ net: "regtest", address: "bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqd3q0s", amount: 0.01, requireSignedMemo: { signature: "x", message: "y" } });
+  assert.equal(noSig.paid, false); assert.match(noSig.reason, /missing/);
+});
+
+test("negotiation state machine rejects unknown/expired offers", async () => {
+  const { negotiateCounter, negotiateAccept, _resetAiStateForTests } = await import("../src/aiFeatures.mjs");
+  _resetAiStateForTests();
+  await assert.rejects(() => negotiateCounter({ id: "nope", amount: 1 }), /Unknown negotiation/);
+  await assert.rejects(() => negotiateAccept({ id: "nope" }), /Unknown negotiation/);
+});

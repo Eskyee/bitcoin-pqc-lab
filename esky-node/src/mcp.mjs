@@ -12,6 +12,7 @@ import { nodeFor } from "./rpc.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { guardedSend, watchAddress, buildInvoice, checkInvoice, signMessageTool, verifyMessageTool, psbtCreate, psbtAnalyze } from "./agentTools.mjs";
+import { negotiateOffer, negotiateCounter, negotiateAccept, negotiateVerify, negotiateList, watchAlert, autoPay } from "./aiFeatures.mjs";
 const execFileP = promisify(execFile);
 
 
@@ -36,6 +37,10 @@ const TOOLS = [
   { name: "bitcoin_verify_signature", description: "Verify a signed message against an address. Works for any address, no keys needed.", inputSchema: { type: "object", properties: { address: { type: "string" }, signature: { type: "string" }, message: { type: "string" }, net: { type: "string" } }, required: ["address", "signature", "message"] } },
   { name: "bitcoin_psbt_create", description: "Create an unsigned PSBT from inputs [{txid,vout}] and outputs {address:amount}. Unsigned only — signing stays offline/human.", inputSchema: { type: "object", properties: { inputs: { type: "array" }, outputs: { type: "object" }, net: { type: "string" } }, required: ["inputs", "outputs"] } },
   { name: "bitcoin_psbt_analyse", description: "Analyse a PSBT: inputs, missing signatures, estimated fee. Read-only.", inputSchema: { type: "object", properties: { psbt: { type: "string" }, net: { type: "string" } }, required: ["psbt"] } },
+  { name: "bitcoin_negotiate", description: "AI feature: open an agent-to-agent invoice negotiation (offer). Returns id + fresh address + fee estimate + expiry. Counter with action=counter, accept with action=accept (+optional signerAddress to sign the canonical offer).", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["offer","counter","accept","list"] }, id: { type: "string" }, amount: { type: "number" }, memo: { type: "string" }, from: { type: "string" }, signerAddress: { type: "string" }, net: { type: "string" }, expiryMinutes: { type: "number" } } } },
+  { name: "bitcoin_verify_offer", description: "Verify a negotiation signature over the canonical offer payload (proof the counterparty agreed to these exact terms).", inputSchema: { type: "object", properties: { id: { type: "string" }, address: { type: "string" }, signature: { type: "string" }, net: { type: "string" } }, required: ["id"] } },
+  { name: "bitcoin_watch_alert", description: "AI feature: diff an address's confirmed UTXO set against the stored baseline. First call establishes baseline; later calls alert on added/removed outputs with BTC delta.", inputSchema: { type: "object", properties: { address: { type: "string" }, net: { type: "string" }, baseline: { type: "array", items: { type: "string" } } }, required: ["address"] } },
+  { name: "bitcoin_auto_pay", description: "AI feature: fee-aware auto-pay under policy. Pays ONLY if amount<=policy max (default network cap), live fee<=maxFeeSatVb (refuses blind when estimate unavailable), invoice unexpired, and (if requireSignedMemo given) counterparty signature verifies. Sends via guarded bitcoin_send caps.", inputSchema: { type: "object", properties: { address: { type: "string" }, amount: { type: "number" }, maxFeeSatVb: { type: "number" }, maxAmount: { type: "number" }, net: { type: "string" }, invoiceExpiresAt: { type: "string" }, expectedSigner: { type: "string" }, requireSignedMemo: { type: "object", properties: { signature: { type: "string" }, message: { type: "string" } } } }, required: ["address", "amount"] } },
 ];
 
 
@@ -112,6 +117,17 @@ async function callTool(name, args = {}) {
     case "bitcoin_verify_signature": return verifyMessageTool({ net: args.net, address: args.address, signature: args.signature, message: args.message });
     case "bitcoin_psbt_create": return psbtCreate({ net: args.net, inputs: args.inputs, outputs: args.outputs });
     case "bitcoin_psbt_analyse": return psbtAnalyze({ net: args.net, psbt: args.psbt });
+    case "bitcoin_negotiate": {
+      const a = args.action || "offer";
+      if (a === "offer") return negotiateOffer({ net: args.net, amount: args.amount, memo: args.memo || "", from: args.from, expiryMinutes: args.expiryMinutes || 60 });
+      if (a === "counter") return negotiateCounter({ id: args.id, amount: args.amount, memo: args.memo, from: args.from });
+      if (a === "accept") return negotiateAccept({ id: args.id, signerAddress: args.signerAddress, net: args.net });
+      if (a === "list") return { negotiations: negotiateList() };
+      throw new Error(`unknown negotiate action ${a}`);
+    }
+    case "bitcoin_verify_offer": return negotiateVerify({ id: args.id, address: args.address, signature: args.signature, net: args.net });
+    case "bitcoin_watch_alert": return watchAlert({ net: args.net, address: args.address, baseline: args.baseline });
+    case "bitcoin_auto_pay": return autoPay({ net: args.net, address: args.address, amount: args.amount, maxFeeSatVb: args.maxFeeSatVb, maxAmount: args.maxAmount, requireSignedMemo: args.requireSignedMemo, expectedSigner: args.expectedSigner, invoiceExpiresAt: args.invoiceExpiresAt });
     default: throw new Error(`unknown tool ${name}`);
   }
 }
@@ -128,7 +144,7 @@ process.stdin.on("data", async (chunk) => {
     const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result }) + "\n");
     const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code, message } }) + "\n");
     try {
-      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.2.0" }, capabilities: { tools: {} } });
+      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.3.0" }, capabilities: { tools: {} } });
       else if (msg.method === "tools/list") reply({ tools: TOOLS });
       else if (msg.method === "tools/call") {
         const out = await callTool(msg.params?.name, msg.params?.arguments || {});

@@ -160,3 +160,20 @@ Guardrails — do not weaken without Esky's explicit yes:
 - Node control shells ~/esky-bitcoin/bin/bitcoin-{regtest,testnet4,testnet}.sh
   with fixed argv (no user shell injection). regtest script has no
   'sync' verb — status only.
+
+
+## AI features (MCP v1.3.0, added 2026-12-11)
+
+- bitcoin_negotiate: offer/counter/accept/list state machine; accept can
+  sign the canonical offer (legacy signer). bitcoin_verify_offer checks it.
+  In-memory only — process restart loses negotiations.
+- bitcoin_watch_alert: baseline diff on confirmed UTXO set per
+  net:address; first call establishes, later calls alert added/removed.
+- bitcoin_auto_pay: policy gates BEFORE guardedSend — maxAmount (default
+  network cap), maxFeeSatVb (refuses blind if estimate unavailable),
+  invoiceExpiresAt, requireSignedMemo+expectedSigner verification.
+  Never bypasses BITCOIN_ALLOW_SEND or caps.
+- Publishing pack: esky-node/PUBLISH.md (ClawHub card + listings copy).
+  Submitting needs Esky's platform accounts — do not publish unasked.
+- Site snapshot: scripts/refresh-site-snapshot.sh regenerates
+  node-stats/node-fees from testnet4 and deploys via deploy.sh.
