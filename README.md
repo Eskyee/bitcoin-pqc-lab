@@ -44,7 +44,7 @@ Only the first two are useful to a consensus change. So this repository tracks e
 
 ## Start here
 
-**Live site:** <https://bitcoin-pqc-lab-site.vercel.app> (clean black docs, synced weekly from this repo — source in [Eskyee/bitcoin-pqc-lab-site](https://github.com/Eskyee/bitcoin-pqc-lab-site)).
+**Live site:** <https://bitcoin-pqc-lab-site.vercel.app> — an interactive research site with a [real key and SHA-256 lab](https://bitcoin-pqc-lab-site.vercel.app/docs/key-lab.html), a [curated research library](https://bitcoin-pqc-lab-site.vercel.app/resources/index.html), and a [chill-out video room](https://bitcoin-pqc-lab-site.vercel.app/resources/chill.html). Content syncs weekly from this repo; site source is [Eskyee/bitcoin-pqc-lab-site](https://github.com/Eskyee/bitcoin-pqc-lab-site).
 
 **New to the project?** Follow the [Index](INDEX.md) — a 10-step reading path from "why quantum matters" to the migration decision paper, then the evidence trail behind every claim.
 
