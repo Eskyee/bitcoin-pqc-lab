@@ -1,0 +1,14 @@
+{
+  "name": "esky-node",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Esky Studio Bitcoin testnet node layer: local RPC API, AI-ready insights, dashboard and MCP server. Localhost + testnet only.",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "mcp": "node src/mcp.mjs",
+    "test": "node --test tests/",
+    "verify": "node --test tests/ && node --check src/server.mjs && node --check src/mcp.mjs && node --check src/rpc.mjs && node --check src/insights.mjs"
+  },
+  "license": "MIT"
+}

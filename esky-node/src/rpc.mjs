@@ -1,0 +1,63 @@
+// Esky Studio Bitcoin Node — RPC client (localhost only, testnet)
+// Reads credentials from env or ~/esky-bitcoin/data/bitcoin.conf (0600, never committed).
+import { readFileSync, existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+
+const CONF = join(homedir(), "esky-bitcoin", "data", "bitcoin.conf");
+
+export function loadConfig() {
+  const cfg = {
+    host: process.env.BITCOIN_RPC_HOST || "127.0.0.1",
+    port: Number(process.env.BITCOIN_RPC_PORT || 18332),
+    user: process.env.BITCOIN_RPC_USER || "esky",
+    password: process.env.BITCOIN_RPC_PASSWORD || "",
+  };
+  const envHost = process.env.BITCOIN_RPC_HOST;
+  if (!cfg.password && existsSync(CONF)) {
+    for (const line of readFileSync(CONF, "utf8").split(/\r?\n/)) {
+      const m = line.match(/^(rpcuser|rpcpassword|rpcport|rpcbind)=(.+)$/);
+      if (!m) continue;
+      if (m[1] === "rpcuser" && !process.env.BITCOIN_RPC_USER) cfg.user = m[2].trim();
+      if (m[1] === "rpcpassword") cfg.password = m[2].trim();
+      if (m[1] === "rpcport" && !process.env.BITCOIN_RPC_PORT) cfg.port = Number(m[2].trim());
+      if (m[1] === "rpcbind" && !envHost) cfg.host = m[2].trim().replace(/^\[/, "").replace(/\]$/, "");
+    }
+  }
+  if (cfg.host !== "127.0.0.1" && cfg.host !== "localhost" && cfg.host !== "::1") {
+    throw new Error(`Refusing non-localhost RPC host: ${cfg.host} (esky-node is local-only)`);
+  }
+  return cfg;
+}
+
+let seq = 1;
+export async function rpc(method, params = [], cfg = loadConfig()) {
+  const auth = Buffer.from(`${cfg.user}:${cfg.password}`).toString("base64");
+  const res = await fetch(`http://${cfg.host}:${cfg.port}/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
+    body: JSON.stringify({ jsonrpc: "1.0", id: seq++, method, params }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (body.error) throw new Error(`${method}: ${body.error.message} (code ${body.error.code})`);
+  return body.result;
+}
+
+export const node = {
+  blockchainInfo: () => rpc("getblockchaininfo"),
+  networkInfo: () => rpc("getnetworkinfo"),
+  peerInfo: () => rpc("getpeerinfo"),
+  mempoolInfo: () => rpc("getmempoolinfo"),
+  miningInfo: () => rpc("getmininginfo"),
+  block: (hash) => rpc("getblock", [hash, 2]),
+  blockByHeight: async (height) => {
+    const hash = await rpc("getblockhash", [height]);
+    return node.block(hash);
+  },
+  tip: async () => {
+    const info = await node.blockchainInfo();
+    return { height: info.blocks, hash: info.bestblockhash };
+  },
+  walletBalance: () => rpc("getbalance"),
+  newAddress: (label = "esky-testnet") => rpc("getnewaddress", [label, "bech32"]),
+};
