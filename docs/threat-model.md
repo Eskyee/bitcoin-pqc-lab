@@ -75,4 +75,4 @@ Timelines, vendor claims, and social-media assertions about quantum hardware. Ha
 
 ## Watch alongside
 
-- Swan Bitcoin (Cory Klippsten, 2026-12-01): “The Real Quantum Threat to Bitcoin (It’s Not What You Think)” — https://youtu.be/HlJtscjvZqc (context; numbers here still govern).
+- SandboxAQ — “NIST's PQC Standardization Explained – Full Conversation” (2024-08-14) — https://youtu.be/E5GrgcyoA3o (standards-process context; the numbers in this guide still govern).
