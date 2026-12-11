@@ -72,3 +72,7 @@ For a hash-protected output being spent, the public key appears in the mempool b
 ## Out of scope
 
 Timelines, vendor claims, and social-media assertions about quantum hardware. Hardware progress is tracked only through peer-reviewed resource estimates like those above.
+
+## Watch alongside
+
+- Swan Bitcoin (Cory Klippsten, 2026-12-01): “The Real Quantum Threat to Bitcoin (It’s Not What You Think)” — https://youtu.be/HlJtscjvZqc (context; numbers here still govern).

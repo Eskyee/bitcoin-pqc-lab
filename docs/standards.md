@@ -84,3 +84,8 @@ Signature and public-key size is a cost imposed on every node, forever:
 - Measured verify/sign times per scheme on commodity hardware (issue #5).
 - Whether a Bitcoin verifier would accept variable-length Falcon signatures and, if so, the enforced maximum.
 - Side-channel requirements for wallet signers per scheme.
+
+## Watch alongside
+
+- SandboxAQ conversation on NIST PQC standardization (2024-08-14): https://youtu.be/E5GrgcyoA3o
+- Computerphile, “Post Quantum Cryptography” (13 min): https://youtu.be/_MoRcYLN-7U

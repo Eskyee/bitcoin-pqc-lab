@@ -29,6 +29,20 @@ Real developer boards and creators working on this subject — verified live 202
 
 - **Ted Hesser — “I Asked an RSA Inventor If AI Could Break His Encryption”** (YouTube, 2026-12-02, 44 min). Interview with Len Adleman (RSA co-inventor) prompted by the “AI cracked RSA-2048” rumour cycle. Title/channel/date/description verified from the page 2026-12-11. **Relevance labelled honestly: this is about RSA/AI rumours, not Bitcoin or secp256k1.** Watch it as a masterclass in how break-claims should be tested — then read our [threat model](../docs/threat-model.md) for the ECC/quantum side. https://youtu.be/F_amnD9Hw80
 
+## Watch alongside the guides (verified titles/channels/dates)
+
+Pair each video with its guide. Videos build intuition; the guides carry the receipts.
+
+| Pair with | Watch | Why this one |
+| --- | --- | --- |
+| [Threat model](threat-model.md) · [Mempool race](../research/mempool-race.md) | **Swan Bitcoin — “The Real Quantum Threat to Bitcoin (It’s Not What You Think)”** (Cory Klippsten, 2026-12-01, 12 min) — https://youtu.be/HlJtscjvZqc | Practitioner framing of real vs imagined Bitcoin quantum risk. Context, not citation. |
+| [Standards](standards.md) | **SandboxAQ — “NIST's PQC Standardization Explained – Full Conversation”** (2024-08-14, 17 min) — https://youtu.be/E5GrgcyoA3o | Standards-process context from the FIPS 204/205 announcement week. |
+| [Schemes deep dive](schemes-deep-dive.md) | **Computerphile — “Post Quantum Cryptography”** (2026-04-02, 13 min) — https://youtu.be/_MoRcYLN-7U · **Cryptography 101 — ML-DSA** (2026-07-08, 9 min) https://youtu.be/JvqUS8Ai87g · **Falcon/FN-DSA** (2026-07-13, 8 min) https://youtu.be/caLRQfGOElY | Lattice/signature intuition before the maths. Check every number in the guides. |
+| [Taproot vs P2MR](taproot-p2mr-deep-dive.md) · [Key history](bitcoin-key-history.md) | **MIT OpenCourseWare — “16. MAST, Taproot, Graftroot”** (2019-07-12, 76 min) https://youtu.be/gF4Mkkhyz1Q · **Bitcoin Optech — “Taproot and Schnorr Workshop Intro”** (2019-10-29, 8 min) https://youtu.be/1gRCVLgkyAE · **aantonop — Taproot SOB#455** (2021-02-22, 24 min) https://youtu.be/_dqDP1qZHd4 | The actual Taproot design lineage (MAST→Taproot) from primary-adjacent lectures. |
+| RSA/AI rumour-testing (context) | **Ted Hesser — Len Adleman interview** (2026-12-02, 44 min) — https://youtu.be/F_amnD9Hw80 | RSA, not Bitcoin — labelled non-evidence above. Useful for how break-claims get tested. |
+
+Excluded deliberately: short-form “quantum will steal your Bitcoin” channels (VirtualBacon/Crypto Tips titles found in search, 2026) — sensational framing, no primary sourcing. If a creator earns inclusion with receipts, add them with title/channel/date verified the same way.
+
 ## Labelled unverified (do not cite as fact)
 
 - **Vitalik Bitcoin Taproot+opcode summary** (X paraphrase, “SHRINCS”): no primary post located — see `community-discussion.md`.

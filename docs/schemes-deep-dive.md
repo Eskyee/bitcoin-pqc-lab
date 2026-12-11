@@ -74,3 +74,7 @@ Ratios that matter for Bitcoin: verifying an SLH-DSA-128s signature costs ~9x an
 - "Fastest/smallest" claims are within these three families only; the wider PQC signature field (e.g. code-based, multivariate candidates still in NIST's second signature round) is **not surveyed yet** — a labelled gap, tracked in `docs/open-questions.md`.
 
 Sources: FIPS 204 (§3–4, refs), FIPS 205 (§11 + refs), Falcon Round-3 spec, measurements #5/#6. Full citations in `docs/sources.md`.
+
+## Watch alongside
+
+- ML-DSA/Dilithium intuition: https://youtu.be/JvqUS8Ai87g · Falcon/FN-DSA intuition: https://youtu.be/caLRQfGOElY (Cryptography 101 — verify sizes/claims against standards.md).

@@ -64,3 +64,8 @@ The honest cost of P2MR: you give up the key path's privacy/efficiency, and coin
 - `research/mempool-race.md` — why short exposure needs signatures, not just output types.
 
 Sources: BIP 341 (construction + rationale footnote), BIP 340 (Schnorr), BIP 360 (classification table, long/short definitions, P2MR design), all read 2026-12-10.
+
+## Watch alongside
+
+- MIT OCW Lecture 16, MAST/Taproot/Graftroot (76 min): https://youtu.be/gF4Mkkhyz1Q
+- Bitcoin Optech Taproot/Schnorr workshop intro (8 min): https://youtu.be/1gRCVLgkyAE
