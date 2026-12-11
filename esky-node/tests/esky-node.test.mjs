@@ -89,3 +89,35 @@ test("networks resolver: known keys map to ports, unknown falls back to regtest"
   assert.equal(networkList().length, 3);
   assert.ok(networkList().every((n) => n.port !== 8332)); // never mainnet default
 });
+
+test("send guardrails: default deny, caps, testnet3 refused", async () => {
+  const { sendAllowed, sendCapFor, SEND_CAPS } = await import("../src/agentTools.mjs");
+  const prev = process.env.BITCOIN_ALLOW_SEND;
+  delete process.env.BITCOIN_ALLOW_SEND;
+  assert.equal(sendAllowed("regtest"), false);
+  process.env.BITCOIN_ALLOW_SEND = "1";
+  assert.equal(sendAllowed("regtest"), true);
+  assert.equal(sendAllowed("testnet3"), false);
+  assert.equal(SEND_CAPS.testnet4, 0.01);
+  assert.equal(sendCapFor("regtest"), 0.1);
+  const prevMax = process.env.BITCOIN_SEND_MAX;
+  process.env.BITCOIN_SEND_MAX = "5";
+  assert.equal(sendCapFor("regtest"), 0.1); // env can only lower below base cap via min()
+  delete process.env.BITCOIN_SEND_MAX;
+  process.env.BITCOIN_SEND_MAX = "0.05";
+  assert.equal(sendCapFor("regtest"), 0.05);
+  if (prevMax === undefined) delete process.env.BITCOIN_SEND_MAX; else process.env.BITCOIN_SEND_MAX = prevMax;
+  if (prev === undefined) delete process.env.BITCOIN_ALLOW_SEND; else process.env.BITCOIN_ALLOW_SEND = prev;
+});
+
+test("guardedSend rejects over-cap and disabled sends before any RPC", async () => {
+  const { guardedSend } = await import("../src/agentTools.mjs");
+  const prev = process.env.BITCOIN_ALLOW_SEND;
+  delete process.env.BITCOIN_ALLOW_SEND;
+  await assert.rejects(() => guardedSend({ net: "regtest", address: "bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqd3q0s", amount: 0.01 }), /Sending disabled/);
+  process.env.BITCOIN_ALLOW_SEND = "1";
+  delete process.env.BITCOIN_SEND_MAX;
+  await assert.rejects(() => guardedSend({ net: "regtest", address: "bcrt1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqd3q0s", amount: 0.5 }), /exceeds cap/);
+  await assert.rejects(() => guardedSend({ net: "testnet3", address: "x", amount: 0.001 }), /testnet3/);
+  if (prev === undefined) delete process.env.BITCOIN_ALLOW_SEND; else process.env.BITCOIN_ALLOW_SEND = prev;
+});

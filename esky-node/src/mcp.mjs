@@ -2,13 +2,17 @@
 // Esky Studio Bitcoin Node — MCP server (stdio, zero dependencies)
 // Any MCP client (OpenClaw, Claude, Cursor…) can query YOUR node through this.
 // Run: node src/mcp.mjs   |   OpenClaw: openclaw mcp set esky-bitcoin '{"command":"node","args":["<abs>/src/mcp.mjs"]}'
-// TESTNET ONLY. Every tool is read-only except bitcoin_new_address (testnet wallet).
+// TESTNET/REGTEST ONLY. Read tools + new_address by default; bitcoin_send is guarded (BITCOIN_ALLOW_SEND=1, caps).
 import { node, rpc } from "./rpc.mjs";
 import { assessNode } from "./insights.mjs";
 import { scriptType, pubkeyExposed } from "./scriptTypes.mjs";
 import { analyseUtxos } from "./analyser.mjs";
 import { resolveNetwork } from "./networks.mjs";
 import { nodeFor } from "./rpc.mjs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { guardedSend, watchAddress, buildInvoice, checkInvoice, signMessageTool, verifyMessageTool, psbtCreate, psbtAnalyze } from "./agentTools.mjs";
+const execFileP = promisify(execFile);
 
 
 const TOOLS = [
@@ -23,7 +27,33 @@ const TOOLS = [
   { name: "bitcoin_peers", description: "Connected testnet peers: subversion, sync state, direction.", inputSchema: { type: "object", properties: {} } },
   { name: "bitcoin_analyse", description: "PQC exposure analysis of wallet UTXOs: script-type breakdown, pubkey-exposed-now/at-spend/sealed totals, migration verdict. Optional net (regtest|testnet4|testnet3) and wallet.", inputSchema: { type: "object", properties: { net: { type: "string" }, wallet: { type: "string" } } } },
   { name: "bitcoin_new_address", description: "New bech32 testnet address from the local wallet. tBTC only — no mainnet, ever.", inputSchema: { type: "object", properties: { label: { type: "string" } } } },
+  { name: "bitcoin_send", description: "GUARDED send from the local testnet/regtest wallet. OFF unless server env BITCOIN_ALLOW_SEND=1. Caps: regtest 0.1 BTC, testnet4 0.01 BTC per tx; testnet3 refused. Enabled agents: Claude/OpenClaw can pay invoices autonomously within caps.", inputSchema: { type: "object", properties: { address: { type: "string" }, amount: { type: "number" }, net: { type: "string" }, comment: { type: "string" } }, required: ["address", "amount"] } },
+  { name: "bitcoin_watch", description: "Scan ANY address (not just wallet) via UTXO set: balance + unspents. Prune-safe. Optional net regtest|testnet4|testnet3.", inputSchema: { type: "object", properties: { address: { type: "string" }, net: { type: "string" } }, required: ["address"] } },
+  { name: "bitcoin_invoice", description: "Create a fee-aware invoice: fresh address, amount, live fee estimate, expiry. Pair with bitcoin_check_invoice to verify payment.", inputSchema: { type: "object", properties: { amount: { type: "number" }, memo: { type: "string" }, net: { type: "string" }, expiryMinutes: { type: "number" } }, required: ["amount"] } },
+  { name: "bitcoin_check_invoice", description: "Verify a txid paid an invoice: wallet/mempool status, confirmations, received amount vs expected.", inputSchema: { type: "object", properties: { txid: { type: "string" }, expectedAmount: { type: "number" }, minConfs: { type: "number" }, net: { type: "string" } }, required: ["txid"] } },
+  { name: "bitcoin_node_control", description: "Start/stop/query the local node for a network via controller scripts (regtest/testnet4/testnet3). action: start|stop|status|sync. Localhost only.", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["start", "stop", "status", "sync"] }, net: { type: "string" } }, required: ["action"] } },
+  { name: "bitcoin_sign", description: "Sign a message with a wallet address (proof of ownership / invoice signature). Address must belong to the loaded wallet on that network.", inputSchema: { type: "object", properties: { address: { type: "string" }, message: { type: "string" }, net: { type: "string" } }, required: ["address", "message"] } },
+  { name: "bitcoin_verify_signature", description: "Verify a signed message against an address. Works for any address, no keys needed.", inputSchema: { type: "object", properties: { address: { type: "string" }, signature: { type: "string" }, message: { type: "string" }, net: { type: "string" } }, required: ["address", "signature", "message"] } },
+  { name: "bitcoin_psbt_create", description: "Create an unsigned PSBT from inputs [{txid,vout}] and outputs {address:amount}. Unsigned only — signing stays offline/human.", inputSchema: { type: "object", properties: { inputs: { type: "array" }, outputs: { type: "object" }, net: { type: "string" } }, required: ["inputs", "outputs"] } },
+  { name: "bitcoin_psbt_analyse", description: "Analyse a PSBT: inputs, missing signatures, estimated fee. Read-only.", inputSchema: { type: "object", properties: { psbt: { type: "string" }, net: { type: "string" } }, required: ["psbt"] } },
 ];
+
+
+const NODE_SCRIPTS = {
+  regtest: ["$HOME/esky-bitcoin/bin/bitcoin-regtest.sh", ["start","stop","status"]],
+  testnet4: ["$HOME/esky-bitcoin/bin/bitcoin-testnet4.sh", ["start","stop","status","sync"]],
+  testnet3: ["$HOME/esky-bitcoin/bin/bitcoin-testnet.sh", ["start","stop","status","sync"]],
+};
+async function nodeControl({ action, net }) {
+  const key = (net || "regtest").toLowerCase();
+  const entry = NODE_SCRIPTS[key] || NODE_SCRIPTS.regtest;
+  const script = entry[0].replace("$HOME", process.env.HOME || "~");
+  if (!entry[1].includes(action)) throw new Error(`action ${action} not supported for ${key} (allowed: ${entry[1].join(", ")})`);
+  const { stdout, stderr } = await execFileP(script, [action], { timeout: 30000, maxBuffer: 1024 * 256 });
+  return { network: key, action, output: (stdout + stderr).slice(0, 4000) };
+}
+
+function NFor(args) { return args?.net ? nodeFor(resolveNetwork(args.net)) : node; }
 
 async function callTool(name, args = {}) {
   switch (name) {
@@ -32,35 +62,35 @@ async function callTool(name, args = {}) {
       const [chain, network, mempool] = await Promise.all([N.blockchainInfo(), N.networkInfo(), N.mempoolInfo()]);
       return { chain, connections: network.connections, mempoolSize: mempool.size, assessment: assessNode(chain, network, mempool) };
     }
-    case "bitcoin_tip": return node.tip();
+    case "bitcoin_tip": return NFor(args).tip();
     case "bitcoin_block": {
-      const blk = args.hash ? await node.block(args.hash) : await node.blockByHeight(Number(args.height ?? 0));
+      const N = NFor(args); const blk = args.hash ? await N.block(args.hash) : await N.blockByHeight(Number(args.height ?? 0));
       return { hash: blk.hash, height: blk.height, time: new Date(blk.time * 1000).toISOString(), txcount: blk.tx.length, size: blk.size, weight: blk.weight, difficulty: blk.difficulty };
     }
     case "bitcoin_fees": {
       const out = {};
       for (const [k, n] of [["next_block", 1], ["six_block", 6], ["25_block", 25]]) {
-        try { const e = await rpc("estimatesmartfee", [n, "ECONOMICAL"]); out[k] = { sat_per_vbyte: (e.feerate ?? 0) * 1e8, blocks: e.blocks ?? null }; }
+        try { const e = await NFor(args).feeEstimate(n); out[k] = { sat_per_vbyte: (e?.feerate ?? 0) * 1e8, blocks: e?.blocks ?? null }; }
         catch (err) { out[k] = { error: String(err.message || err) }; }
       }
       return out;
     }
     case "bitcoin_balance": {
-      const [bal, utxos] = await Promise.all([rpc("getbalances"), rpc("listunspent", [0, 9999999])]);
+      const N = NFor(args); const [bal, utxos] = await Promise.all([N.balances(), N.utxos()]);
       return { trusted: bal.mine.trusted, untrusted_pending: bal.mine.untrusted_pending, spendable_utxos: utxos.filter((u) => u.spendable).length, total_utxos: utxos.length };
     }
     case "bitcoin_utxos": {
-      const utxos = await rpc("listunspent", [0, 9999999]);
+      const utxos = await NFor(args).utxos();
       return utxos.map((u) => ({ txid: u.txid, vout: u.vout, amount_tbtc: u.amount, address: u.address, confirmations: u.confirmations, spendable: u.spendable, script_type: scriptType(u.scriptPubKey), pubkey_exposed: pubkeyExposed(u.scriptPubKey) }));
     }
     case "bitcoin_transaction": {
       if (!args.txid) throw new Error("txid is required");
-      const raw = await rpc("getrawtransaction", [args.txid, true]);
+      const raw = await NFor(args).rawTransaction(args.txid);
       return { txid: raw.txid, size: raw.size, vsize: raw.vsize, fee_tbtc: raw.fee ?? null, confirmations: raw.confirmations ?? 0, inputs: raw.vin.length, outputs: raw.vout.map((v) => ({ n: v.n, value: v.value, type: v.scriptPubKey?.type, script_type: scriptType(v.scriptPubKey?.hex) })) };
     }
-    case "bitcoin_mempool": return node.mempoolInfo();
+    case "bitcoin_mempool": return NFor(args).mempoolInfo();
     case "bitcoin_peers": {
-      const peers = await node.peerInfo();
+      const peers = await NFor(args).peerInfo();
       return peers.map((p) => ({ addr: p.addr, subver: p.subver, inbound: p.inbound, synced_headers: p.synced_headers, startingheight: p.startingheight }));
     }
     case "bitcoin_analyse": {
@@ -68,7 +98,20 @@ async function callTool(name, args = {}) {
       const utxos = await N.utxos(args.wallet || "");
       return analyseUtxos(utxos);
     }
-    case "bitcoin_new_address": return { address: await node.newAddress(args.label || "esky-mcp"), network: "testnet3" };
+    case "bitcoin_new_address": {
+      const N = args.net ? nodeFor(resolveNetwork(args.net)) : node;
+      const cfg = resolveNetwork(args.net);
+      return { address: await N.newAddress(args.label || "esky-mcp", args.addressType || "bech32"), network: cfg.network };
+    }
+    case "bitcoin_send": return guardedSend({ net: args.net, address: args.address, amount: args.amount, comment: args.comment || "esky-agent" });
+    case "bitcoin_watch": return watchAddress({ net: args.net, address: args.address });
+    case "bitcoin_invoice": return buildInvoice({ net: args.net, amount: args.amount, memo: args.memo || "", expiryMinutes: args.expiryMinutes || 60 });
+    case "bitcoin_check_invoice": return checkInvoice({ net: args.net, txid: args.txid, expectedAmount: args.expectedAmount, minConfs: args.minConfs ?? 1 });
+    case "bitcoin_node_control": return nodeControl({ action: args.action, net: args.net });
+    case "bitcoin_sign": return signMessageTool({ net: args.net, address: args.address, message: args.message });
+    case "bitcoin_verify_signature": return verifyMessageTool({ net: args.net, address: args.address, signature: args.signature, message: args.message });
+    case "bitcoin_psbt_create": return psbtCreate({ net: args.net, inputs: args.inputs, outputs: args.outputs });
+    case "bitcoin_psbt_analyse": return psbtAnalyze({ net: args.net, psbt: args.psbt });
     default: throw new Error(`unknown tool ${name}`);
   }
 }
@@ -85,7 +128,7 @@ process.stdin.on("data", async (chunk) => {
     const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result }) + "\n");
     const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code, message } }) + "\n");
     try {
-      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.1.0" }, capabilities: { tools: {} } });
+      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.2.0" }, capabilities: { tools: {} } });
       else if (msg.method === "tools/list") reply({ tools: TOOLS });
       else if (msg.method === "tools/call") {
         const out = await callTool(msg.params?.name, msg.params?.arguments || {});

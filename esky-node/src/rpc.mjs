@@ -49,7 +49,21 @@ export async function rpc(method, params = [], cfg = loadConfig(), walletPath = 
 export function nodeFor(cfg) {
   const R = (method, params = [], walletPath = "") => rpc(method, params, cfg, walletPath);
   const wp = (wallet) => (wallet ? `/wallet/${encodeURIComponent(wallet)}` : (cfg.wallet ? `/wallet/${encodeURIComponent(cfg.wallet)}` : ""));
+  const S = (method, params = [], path = "") => rpc(method, params, cfg, path); // system (non-wallet) calls
   return {
+    // --- agent control surface (added 2026-12-11) ---
+    stop: () => S("stop"),
+    getMempoolEntry: (txid) => S("getmempoolentry", [txid]),
+    getRawMempool: (verbose = false) => S("getrawmempool", [verbose]),
+    scanTxOutSet: (action, scanobjects) => S("scantxoutset", [action, scanobjects]),
+    validateAddress: (addr) => S("validateaddress", [addr]),
+    decodeAddress: (addr) => S("decodeaddress", [addr]),
+    sendToAddress: (address, amount, comment = "") => R("sendtoaddress", [address, amount, comment, comment, false], wp("")),
+    getTransaction: (txid) => R("gettransaction", [txid], wp("")),
+    signMessage: (address, message) => R("signmessage", [address, message], wp("")),
+    verifyMessage: (address, signature, message) => S("verifymessage", [address, signature, message]),
+    createPsbt: async (inputs, outputs) => { const psbt = await R("createpsbt", [inputs, outputs], wp("")); return { psbt: String(psbt), estimated_fee_sat: null }; },
+    analyzePsbt: (psbt) => R("analyzepsbt", [psbt], wp("")),
     blockchainInfo: () => R("getblockchaininfo"),
     networkInfo: () => R("getnetworkinfo"),
     peerInfo: () => R("getpeerinfo"),
@@ -60,7 +74,7 @@ export function nodeFor(cfg) {
     walletBalance: (wallet = "") => R("getbalance", [], wp(wallet)),
     balances: (wallet = "") => R("getbalances", [], wp(wallet)),
     utxos: (wallet = "") => R("listunspent", [0, 9999999], wp(wallet)),
-    newAddress: (label = "esky") => R("getnewaddress", [label, "bech32"], wp("")),
+    newAddress: (label = "esky", type = "bech32") => R("getnewaddress", [label, type], wp("")),
     rawTransaction: (txid) => R("getrawtransaction", [txid, true]),
     feeEstimate: (blocks = 6) => R("estimatesmartfee", [blocks, "ECONOMICAL"]),
   };

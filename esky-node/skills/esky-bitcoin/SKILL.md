@@ -135,3 +135,28 @@ MCP `bitcoin_status`/`bitcoin_analyse` accept optional `net`.
 Site snapshot refresh: `scripts/refresh-site-snapshot.sh` (regenerates
 node-stats/node-fees from testnet4, commits, deploys via deploy.sh).
 Run it when testnet4 IBD completes; watcher grand-sable also covers testnet3.
+
+
+## Agent control tools (added 2026-12-11, MCP v1.2.0)
+
+20 tools total. New: bitcoin_send (guarded), bitcoin_watch,
+bitcoin_invoice, bitcoin_check_invoice, bitcoin_node_control,
+bitcoin_sign, bitcoin_verify_signature, bitcoin_psbt_create,
+bitcoin_psbt_analyse. All net-aware (regtest default).
+
+Guardrails — do not weaken without Esky's explicit yes:
+- bitcoin_send OFF unless server env BITCOIN_ALLOW_SEND=1 (set in
+  OpenClaw MCP config for esky-bitcoin). Caps: regtest 0.1 BTC,
+  testnet4 0.01 BTC per tx; BITCOIN_SEND_MAX can only lower them.
+  testnet3 refused outright. Destination must validateaddress.
+- scantxoutset (bitcoin_watch) finds CONFIRMED UTXOs only — 0-conf
+  outputs are invisible (mine 1 block on regtest, or they confirm
+  naturally). bitcoin_utxos (wallet listunspent) includes 0-conf.
+- signmessage in Core 28: legacy/base58 wallet addresses only;
+  bech32/bech32m fail 'does not refer to key'. Mint legacy via
+  bitcoin_new_address {addressType:"legacy"} for message proofs.
+- createpsbt returns a bare base64 STRING in Core RPC (wrapped in
+  rpc.mjs nodeFor). analyzepsbt needs that string.
+- Node control shells ~/esky-bitcoin/bin/bitcoin-{regtest,testnet4,testnet}.sh
+  with fixed argv (no user shell injection). regtest script has no
+  'sync' verb — status only.
