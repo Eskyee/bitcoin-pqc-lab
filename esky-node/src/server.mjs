@@ -6,6 +6,7 @@ import { node, rpc } from "./rpc.mjs";
 import { assessNode, maybeLlmSummary } from "./insights.mjs";
 import { DASHBOARD } from "./dashboard.mjs";
 import { scriptType, pubkeyExposed } from "./scriptTypes.mjs";
+import { analyseUtxos } from "./analyser.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 
@@ -42,6 +43,12 @@ const routes = {
       try { const e = await node.feeEstimate(n); out[k] = { sat_per_vbyte: (e.feerate ?? 0) * 1e8 }; } catch (err) { out[k] = { error: String(err.message || err) }; }
     }
     return json(res, 200, out);
+  },
+  "GET /api/analyse": async (req, res) => {
+    const url = new URL(req.url, "http://127.0.0.1");
+    const wallet = url.searchParams.get("wallet") || "";
+    const utxos = await node.utxos(wallet);
+    return json(res, 200, analyseUtxos(utxos));
   },
   "GET /api/address": async (req, res) => {
     const address = await node.newAddress("esky-studio-testnet");

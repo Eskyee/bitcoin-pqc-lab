@@ -6,6 +6,7 @@
 import { node, rpc } from "./rpc.mjs";
 import { assessNode } from "./insights.mjs";
 import { scriptType, pubkeyExposed } from "./scriptTypes.mjs";
+import { analyseUtxos } from "./analyser.mjs";
 
 
 const TOOLS = [
@@ -18,6 +19,7 @@ const TOOLS = [
   { name: "bitcoin_transaction", description: "Raw transaction lookup by txid: decoded inputs/outputs, fees, confirmations (if not pruned).", inputSchema: { type: "object", properties: { txid: { type: "string" }, required: ["txid"] } } },
   { name: "bitcoin_mempool", description: "Mempool summary: tx count, bytes, min relay fee, unbroadcast count.", inputSchema: { type: "object", properties: {} } },
   { name: "bitcoin_peers", description: "Connected testnet peers: subversion, sync state, direction.", inputSchema: { type: "object", properties: {} } },
+  { name: "bitcoin_analyse", description: "PQC exposure analysis of wallet UTXOs: script-type breakdown, pubkey-exposed-now/at-spend/sealed totals, migration verdict. Optional wallet name for multi-wallet nodes.", inputSchema: { type: "object", properties: { wallet: { type: "string" } } } },
   { name: "bitcoin_new_address", description: "New bech32 testnet address from the local wallet. tBTC only — no mainnet, ever.", inputSchema: { type: "object", properties: { label: { type: "string" } } } },
 ];
 
@@ -57,6 +59,10 @@ async function callTool(name, args = {}) {
     case "bitcoin_peers": {
       const peers = await node.peerInfo();
       return peers.map((p) => ({ addr: p.addr, subver: p.subver, inbound: p.inbound, synced_headers: p.synced_headers, startingheight: p.startingheight }));
+    }
+    case "bitcoin_analyse": {
+      const utxos = await node.utxos(args.wallet || "");
+      return analyseUtxos(utxos);
     }
     case "bitcoin_new_address": return { address: await node.newAddress(args.label || "esky-mcp"), network: "testnet3" };
     default: throw new Error(`unknown tool ${name}`);

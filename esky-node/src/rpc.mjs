@@ -12,6 +12,7 @@ export function loadConfig() {
     port: Number(process.env.BITCOIN_RPC_PORT || 18332),
     user: process.env.BITCOIN_RPC_USER || "esky",
     password: process.env.BITCOIN_RPC_PASSWORD || "",
+    wallet: process.env.BITCOIN_WALLET || "",
   };
   const envHost = process.env.BITCOIN_RPC_HOST;
   if (!cfg.password && existsSync(CONF)) {
@@ -30,10 +31,12 @@ export function loadConfig() {
   return cfg;
 }
 
+// NOTE: Core 28 rejects a trailing slash after /wallet/<name> ("wallet does not exist").
 let seq = 1;
-export async function rpc(method, params = [], cfg = loadConfig()) {
+export async function rpc(method, params = [], cfg = loadConfig(), walletPath = "") {
+  if (!walletPath && cfg.wallet) walletPath = `/wallet/${encodeURIComponent(cfg.wallet)}`;
   const auth = Buffer.from(`${cfg.user}:${cfg.password}`).toString("base64");
-  const res = await fetch(`http://${cfg.host}:${cfg.port}/`, {
+  const res = await fetch(`http://${cfg.host}:${cfg.port}${walletPath}`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Basic ${auth}` },
     body: JSON.stringify({ jsonrpc: "1.0", id: seq++, method, params }),
@@ -58,10 +61,10 @@ export const node = {
     const info = await node.blockchainInfo();
     return { height: info.blocks, hash: info.bestblockhash };
   },
-  walletBalance: () => rpc("getbalance"),
+  walletBalance: (wallet = "") => rpc("getbalance", [], loadConfig(), wallet ? `/wallet/${encodeURIComponent(wallet)}` : ""),
   newAddress: (label = "esky-testnet") => rpc("getnewaddress", [label, "bech32"]),
-  balances: () => rpc("getbalances"),
-  utxos: () => rpc("listunspent", [0, 9999999]),
+  balances: (wallet = "") => rpc("getbalances", [], loadConfig(), wallet ? `/wallet/${encodeURIComponent(wallet)}` : ""),
+  utxos: (wallet = "") => rpc("listunspent", [0, 9999999], loadConfig(), wallet ? `/wallet/${encodeURIComponent(wallet)}` : ""),
   rawTransaction: (txid) => rpc("getrawtransaction", [txid, true]),
   feeEstimate: (blocks = 6) => rpc("estimatesmartfee", [blocks, "ECONOMICAL"]),
 };

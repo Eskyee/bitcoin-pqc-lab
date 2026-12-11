@@ -74,6 +74,21 @@ footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--muted);f
     <div id="f"></div>
   </div>
 
+
+  <div class="section">
+    <div class="eyebrow">PQC exposure analyser</div>
+    <h2>What spends reveal.</h2>
+    <p class="lede">Every UTXO in your wallet, classified by script type: exposed now, exposed when spent, or sealed. Deterministic — computed from your node, never guessed.</p>
+    <div class="cards" style="margin-top:26px">
+      <div class="stat"><div class="l">Exposed now</div><div class="n" id="exn" style="color:#ff7a6b">…</div><div class="s" id="exns"></div></div>
+      <div class="stat"><div class="l">Exposed at spend</div><div class="n" id="exa" style="color:#f5c542">…</div><div class="s" id="exas"></div></div>
+      <div class="stat"><div class="l">Sealed</div><div class="n" id="sex" style="color:var(--lime)">…</div><div class="s" id="sexs"></div></div>
+    </div>
+    <p class="verdict" id="anv" style="margin-top:22px"></p>
+    <button class="button secondary" onclick="analyse()">Re-run analysis</button>
+    <p id="anote" style="color:var(--muted);font-family:var(--mono);font-size:13px;margin-top:14px"></p>
+  </div>
+
   <div class="cta-band">
     <div><h3 style="margin-bottom:6px">Query it like an agent.</h3>
     <p style="color:var(--muted);margin:0;max-width:520px">OpenClaw, Claude and any MCP client can ask this node directly — <code>bitcoin_status</code>, <code>bitcoin_block</code>, <code>bitcoin_tip</code>. Ground truth, no guessing.</p></div>
@@ -109,5 +124,16 @@ async function newAddr(btn){
   catch(e){ addrnote.textContent='Node unreachable — start the testnet node first.'; }
   btn.textContent='New testnet address';
 }
-load(); setInterval(load,15000);
+async function analyse(){
+  try{
+    const r=await (await fetch('/api/analyse')).json();
+    if(r.error){ anote.textContent=r.error; return; }
+    exn.textContent=r.totals.exposed_now.count+' UTXO'; exns.textContent=r.totals.exposed_now.tbtc+' tBTC ('+r.totals.exposed_now.percent+'%)';
+    exa.textContent=r.totals.exposed_at_spend.count+' UTXO'; exas.textContent=r.totals.exposed_at_spend.tbtc+' tBTC ('+r.totals.exposed_at_spend.percent+'%)';
+    sex.textContent=r.totals.sealed.count+' UTXO'; sexs.textContent=r.totals.sealed.tbtc+' tBTC';
+    anv.textContent=r.verdict;
+    anote.textContent=Object.entries(r.by_script_type).map(([k,v])=>v+'× '+k).join(' · ');
+  }catch(e){ anote.textContent='Analyser needs the node + a loaded wallet.'; }
+}
+load(); analyse(); setInterval(load,15000);
 </script></body></html>`;

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { assessNode } from "../src/insights.mjs";
 import { loadConfig } from "../src/rpc.mjs";
 import { scriptType } from "../src/scriptTypes.mjs";
+import { analyseUtxos, classifyUtxo } from "../src/analyser.mjs";
 
 const chain = { chain: "test", blocks: 500000, headers: 1000000, initialblockdownload: true, pruneheight: 499000, size_on_disk: 2_000_000_000 };
 const net = { connections: 12, localservicesnames: ["NETWORK", "WITNESS"] };
@@ -39,4 +40,25 @@ test("RPC config refuses non-localhost hosts", () => {
     if (prev === undefined) delete process.env.BITCOIN_RPC_HOST;
     else process.env.BITCOIN_RPC_HOST = prev;
   }
+});
+
+test("analyser flags P2TR exposed-now and P2PKH exposed-at-spend", () => {
+  const p2tr = classifyUtxo({ txid: "a", vout: 0, amount: 1, address: "bcrt1p...", confirmations: 1, spendable: true, scriptPubKey: "5120" + "00".repeat(32) });
+  assert.equal(p2tr.pubkey_exposed_now, true);
+  const p2pkh = classifyUtxo({ txid: "b", vout: 0, amount: 2, address: "mk...", confirmations: 1, spendable: true, scriptPubKey: "76a914" + "00".repeat(20) + "88ac" });
+  assert.equal(p2pkh.pubkey_exposed_now, false);
+  assert.equal(p2pkh.pubkey_exposed_at_spend, true);
+  const report = analyseUtxos([
+    { txid: "a", vout: 0, amount: 1, address: "x", confirmations: 1, spendable: true, scriptPubKey: "5120" + "00".repeat(32) },
+    { txid: "b", vout: 0, amount: 3, address: "y", confirmations: 1, spendable: true, scriptPubKey: "0014" + "00".repeat(20) },
+  ]);
+  assert.equal(report.totals.exposed_now.count, 1);
+  assert.equal(report.totals.exposed_now.percent, 25);
+  assert.match(report.verdict, /ACTION/);
+});
+
+test("empty UTXO set is reported honestly, never as 'safe'", () => {
+  const r = analyseUtxos([]);
+  assert.equal(r.totals.utxo_count, 0);
+  assert.match(r.verdict, /Empty UTXO set/);
 });

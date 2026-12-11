@@ -87,7 +87,9 @@ Private local chain for wallet/UTXO/send tests — mine your own coins, no netwo
 | Wallet | `esky-regtest` (descriptor) |
 | App pointing | `BITCOIN_RPC_PORT=18443 BITCOIN_RPC_PASSWORD=$(cat ~/esky-bitcoin/regtest-rpc-password.txt) node src/server.mjs` |
 
-Verified flow: mine 101 → 50 spendable (100-block maturity) → fund bech32/legacy/p2sh-segwit → `listunspent` shows script types with `pubkey_exposed=true` ONLY for P2PKH → send + mine → confirmations increment. Taproot needs descriptor import (`getnewaddress … bech32` gives P2WPKH, not P2TR — use `importdescriptors` with a tr() descriptor).
+Verified flow: mine 101 → 50 spendable (100-block maturity) → fund bech32/legacy/p2sh-segwit → `listunspent` shows script types with `pubkey_exposed=true` ONLY for P2PKH → send + mine → confirmations increment. Taproot: `getnewaddress` types are legacy/p2sh-segwit/bech32/bech32m (bech32m = P2TR). Descriptor import needs: BIP380 checksum (via `getdescriptorinfo`), non-hardened derivation from an xpub (`tr(tpub/0/*)` works; `/0h/` fails without private keys), no label on ranged descriptors. Verified on regtest 2026-12-11 (wallet `esky-regtest-taproot`, funded 0.75, script 5120…).
+
+Wallet RPC in Core 28.1 MUST use `/wallet/<name>` path (no trailing slash — Core rejects `/wallet/<name>/` as "wallet does not exist"). Multi-wallet nodes: load via conf `wallet=` lines. `listunspent` has NO wallet argument.
 
 ## Testnet4 switch (pending Esky's go)
 
