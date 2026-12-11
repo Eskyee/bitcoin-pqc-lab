@@ -43,6 +43,10 @@ Multivariate quadratic systems are NP-hard in general and have decades of crypta
 - A **cryptanalytic break** of a core family (the contingency NIST's two-family selection exists for). If lattices fall, code-based/multivariate/hash alternates become the live options overnight.
 - **FIPS 206 stalling** — Falcon's draft status is its practical weakness today, independent of its maths.
 
+## SQIsign local timing — status 2026-12-11
+
+Attempted from the upstream SQIsign reference repo: its Makefile requires PARI (libpari) + GMP with `-lpari`, neither installed on this machine and no prebuilt macOS package confirmed in-session. **Local timing run therefore PENDING, not faked.** Spec numbers above (200/306/406 B; cycle counts on i7-13700K) remain spec-quoted, clearly labelled. To close: install PARI/GMP (brew `pari`/`gmp` or build from source), `make` the bench targets, run on this Apple M4, publish harness + numbers here.
+
 ## Tracking items (open)
 
 - [ ] Measure CROSS/FAEST/UOV-family sizes + timings under #5/#6 protocol; promote any that beat a core scheme on bytes×speed.

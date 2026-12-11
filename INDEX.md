@@ -37,6 +37,7 @@
 - [Rewrite Bitcoin Core from scratch, or patch it?](docs/rewrite-or-patch.md)
 - [Classical curve bumps vs quantum: bk383/bk511, P-521, SHRINCS, Tripwire, BN254 claims tested](docs/bk-curves-and-classical-break-claims.md)
 - [FAQ for public readers](FAQ.md)
+- [Boards, creators & learning links](docs/boards-and-creators.md)
 
 ## Research notes (evidence trail)
 

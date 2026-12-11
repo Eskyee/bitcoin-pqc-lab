@@ -29,6 +29,8 @@ Checked 2026-12-10.
 | Roetteler 2017 | Roetteler, Naehrig, Svore & Lauter, *Quantum Resource Estimates for Computing Elliptic Curve Discrete Logarithms*, arXiv:1706.06752 | 9n + 2⌈log2 n⌉ + 10 logical qubits; P-256: 2,330 qubits, ~1.26×10^11 Toffoli; ECC cheaper than RSA at matched classical strength |
 | Aggarwal 2018 | Aggarwal, Brennen, Lee, Santha & Tomamichel, *Quantum attacks on Bitcoin, and how to protect against them*, arXiv:1710.10377 | Bitcoin numbers (2,334 logical qubits, 1.28×10^11 Toffoli); exposure scenario taxonomy; mempool race as most serious attack; Grover mining analysis |
 | Gidney+Ekerå 2019 | *How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits*, arXiv:1905.09749 | Baseline RSA estimate (methodology comparison only — not transferred to ECC) |
+| Litinski 2023 | Litinski, *How to compute a 256-bit elliptic curve private key with only 50 million Toffoli gates*, arXiv:2306.08585 | ~44M+ Toffoli/key-instance; 3,000 logical/instance; headline 6,000 modules×1,152 phys (≈6.9M) @10µs non-local FBQC → 1 key/10 min (model); 2D-local → 38h |
+| Schrottenloher 2026 (+Babbush 2026) | Schrottenloher, *Optimized Point Addition Circuits for Elliptic Curve Discrete Logarithms*, arXiv:2606.02235 | secp256k1 full Shor: 1,208q/2^26.11 space-opt, 1,462q/2^25.78 gate-opt (125M→58–72M Toffoli); Babbush [2]: 1,191q/2^26.27, 1,441q/2^25.94 — circuits undisclosed/ZK, reported not reproduced |
 | Gidney 2025 | *How to factor 2048 bit RSA integers with less than a million noisy qubits*, arXiv:2505.15917 | Estimate movement under identical physical assumptions; RSA only, cited for method |
 
 ## Existing implementations / proposals surveyed
