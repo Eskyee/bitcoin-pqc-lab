@@ -208,3 +208,22 @@ always from the local node; explorer is cross-check only.
 - **Verification** (`bitcoin_explorer_verify`): mempool.space is standard
   (blockchain.info outdated for fees). 1 conf minimum, 6 standard for
   high value. Always cross-check critical txs against YOUR node.
+
+
+## Explorer helper — scripts/mempool_client.py (added 2026-12-12)
+
+Our updated version of the upstream mempool.space L1 skill (7 commands:
+address/tx/fees/mempool/blocks/stats/price). Stdlib Python + curl transport
+(this Mac's Python ssl store fails cert verification — curl works; proven).
+
+Key differences from upstream (deliberate):
+- **Node-first:** mempool.space is cross-check/pricing only; local node is
+  ground truth. USD prices labelled mainnet-reference (testnet coins priceless).
+- **Networks:** `--net main|testnet4|testnet3|regtest` (regtest refuses
+  honestly). `BITCOIN_API_URL` env overrides mainnet base.
+- **Verified endpoint traps (live-probed):** `/v1/mempool/stats` 404s on
+  testnet → use `/v1/fees/mempool-blocks` projection instead. `/blocks`
+  without anchor returns genesis on testnet4 → use `/blocks/<tipHeight>`.
+  Price/fees endpoints time out transiently → retry + honest degrade.
+- Rate limit ~30–50 req/min free tier. Fee estimates refresh ~10 min and
+  are probabilistic; 1 sat/vB can sit 2+ weeks then drop from mempool.
