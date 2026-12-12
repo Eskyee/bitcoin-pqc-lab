@@ -37,7 +37,19 @@ Awesome-MCP (punkpeye/awesome-mcp-servers → Finance & Fintech):
   Glama listing is created by submitting at glama.ai (Esky account).
 
 ## Submit checklist (Esky-only clicks — need your platform accounts)
-- [ ] ClawHub: publish skill `esky-bitcoin` (clawhub CLI not installed here; web UI or `npm i -g clawhub`)
-- [ ] Awesome-MCP: PR to the bitcoin section with entry above
+- [x] ClawHub: skill submitted (pending_checks — verify public via `clawhub skill publication @Eskyee/esky-bitcoin --version 1.0.0`)
+- [ ] Glama: submit at glama.ai/mcp/servers (Add MCP Server) — copy above
+- [ ] Awesome-MCP: fork PR to Finance & Fintech with entry above + backlink note
 - [ ] (Optional) MCP registry entries (Glama / Smithery) with same text
-Status: READY TO SUBMIT — nothing published yet, by design.
+Status: ClawHub SUBMITTED 2026-12-11 (pending_checks: ClawScan+TruffleHog).
+Awesome-MCP still needs: (1) Glama listing via glama.ai/mcp/servers →
+Add MCP Server (repo URL + name/description below), (2) uncomment the
+GLAMA-BACKLINK section in root README with the real slug, (3) fork PR.
+
+## Glama submission copy (verified form fields 2026-12-12)
+- Repository URL: https://github.com/Eskyee/bitcoin-pqc-lab/tree/main/esky-node
+  (Glama indexes the repo root; server entrypoint is esky-node/src/mcp.mjs)
+- Display name: Esky Bitcoin Node
+- Description: Local Bitcoin Core MCP server (testnet4/regtest): chain & wallet status, fees, PQC pubkey-exposure analyser, guarded capped sends (off by default), invoices/negotiation, watch alerts, PSBT basics. Stdio, zero dependencies, localhost only. No keys ever leave your machine.
+After indexing: badge = https://glama.ai/mcp/servers/<slug>/badges/score.svg
+listing = https://glama.ai/mcp/servers/<slug>

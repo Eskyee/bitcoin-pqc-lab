@@ -43,6 +43,23 @@ Only the first two are useful to a consensus change. So this repository tracks e
 | `SECURITY.md` | How to report a security issue with this research. |
 | `CONTRIBUTING.md` | How to contribute evidence, corrections, and code. |
 
+
+## Run it with your agent (esky-node)
+
+[`esky-node/`](esky-node/) is the lab's runnable companion: a local Bitcoin Core
+(testnet4/regtest, pruned) wrapped in an MCP server so OpenClaw, Claude Code or
+any MCP client can read your own verified chain — status, wallet, fees, PQC
+exposure analysis, guarded test payments, watch alerts, invoices and PSBT
+basics. Localhost only, zero dependencies, testnet/regtest only.
+
+<!-- GLAMA-BACKLINK:START — activate after Glama listing is created (see esky-node/PUBLISH.md).
+     Replace OWNER/REPO with the Glama slug, e.g. Eskyee/bitcoin-pqc-lab
+[![Esky Bitcoin Node MCP server](https://glama.ai/mcp/servers/OWNER/REPO/badges/score.svg)](https://glama.ai/mcp/servers/OWNER/REPO)
+
+Browse its tools and quality score on Glama, and test it online via the
+[Glama MCP Inspector](https://glama.ai/mcp/inspector) before installing.
+GLAMA-BACKLINK:END -->
+
 ## Start here
 
 **Live site:** <https://bitcoin-pqc-lab-site.vercel.app> — an interactive research site with a [real key and SHA-256 lab](https://bitcoin-pqc-lab-site.vercel.app/docs/key-lab.html), a [curated research library](https://bitcoin-pqc-lab-site.vercel.app/resources/index.html), and a [chill-out video room](https://bitcoin-pqc-lab-site.vercel.app/resources/chill.html). Content syncs weekly from this repo; site source is [Eskyee/bitcoin-pqc-lab-site](https://github.com/Eskyee/bitcoin-pqc-lab-site).
