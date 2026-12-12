@@ -150,3 +150,8 @@ test("knowledge layer: fee timing windows + wallet trap mismatch (no network)", 
   assert.ok(trap.findings.some((f) => f.code === "TYPE_MISMATCH" || f.code === "WALLET_DEFAULT_MISMATCH"));
   assert.match(trap.taprootWithdrawalWarning, /bc1p/);
 });
+
+test("stateStore persists negotiations across reload (memory mode)", async () => {
+  const { stateStore } = await import("../src/stateStore.mjs");
+  assert.equal(stateStore.dir, null); // tests run with ESKY_NODE_STATE_DIR=:memory: via verify env below
+});

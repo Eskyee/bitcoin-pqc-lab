@@ -83,7 +83,7 @@ is untouched and fully separate.
 - [ ] Phase 2 vs Phase 3 first — analyser (sellable tool) or agent layer (demo-able)?
 - [ ] Public positioning: keep it inside `bitcoin-pqc-lab`, or is this
       destined for its own repo/brand later?
-- [ ] Pricing model later: free/open core + paid reports/hosting?
+- [x] Pricing model (2026-12-12): free core forever for self-runners; optional paid reports/hosting later. Brand: **Esky Studio Bitcoin Lab**.
 
 ## 7. Open risks (stated plainly)
 

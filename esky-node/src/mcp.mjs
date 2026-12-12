@@ -164,7 +164,7 @@ process.stdin.on("data", async (chunk) => {
     const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result }) + "\n");
     const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code, message } }) + "\n");
     try {
-      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.4.0" }, capabilities: { tools: {} } });
+      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-studio-bitcoin-lab", version: "1.4.0" }, capabilities: { tools: {} } });
       else if (msg.method === "tools/list") reply({ tools: TOOLS });
       else if (msg.method === "tools/call") {
         const out = await callTool(msg.params?.name, msg.params?.arguments || {});

@@ -227,3 +227,23 @@ Key differences from upstream (deliberate):
   Price/fees endpoints time out transiently → retry + honest degrade.
 - Rate limit ~30–50 req/min free tier. Fee estimates refresh ~10 min and
   are probabilistic; 1 sat/vB can sit 2+ weeks then drop from mempool.
+
+
+## Persistence + Lightning spike (added 2026-12-12)
+
+- **State store** (`src/stateStore.mjs`): negotiations, watch baselines,
+  auto-pay audit persist to `~/.esky-bitcoin/state/agent-state.json` (0600,
+  tmp+rename). Cross-process safe: every read reload-merges from disk,
+  every save merges before writing (disk wins per-key). Tests pin
+  `ESKY_NODE_STATE_DIR=:memory:`.
+- **Brand/pricing (Esky, 2026-12-12):** Esky Studio Bitcoin Lab. Free core
+  forever for self-runners; optional paid reports/hosting later. Never
+  paywall self-hosting.
+- **LND regtest spike:** official darwin-arm64 v0.19.0-beta (SHA256 verified
+  vs release manifest), ad-hoc codesigned. Regtest node needs
+  `txindex=1` + ZMQ (28332/28333) — regtest-data conf only; testnet nodes
+  untouched. LND data `~/esky-bitcoin/lnd/data`, RPC 10009 (loopback),
+  macaroons under chain/bitcoin/regtest/. Wallet passphrase + seed transcript
+  in `~/esky-bitcoin/lnd/*.txt` (0600, NEVER in repo/chat). Proven: synced,
+  funded 5 BTC regtest, invoice generated. Closing force-close warnings:
+  see Safety Guide (force-close in high fees can exceed channel balance).

@@ -2,7 +2,8 @@
 
 ## 1. ClawHub skill card (copy-paste ready)
 - **name:** esky-bitcoin
-- **display:** Esky Bitcoin Node (local testnet/regtest + MCP)
+- **display:** Esky Studio Bitcoin Lab — Esky Bitcoin Node (local testnet/regtest + MCP)
+- **pricing:** free core (self-hosted); optional paid reports/hosting later
 - **summary:** Give your AI agent its own verified Bitcoin node: chain status, wallet, fees, PQC exposure analysis, guarded test payments, watch alerts and agent invoices — 100% local, testnet/regtest only, zero hosting cost.
 - **tags:** bitcoin, testnet, mcp, wallet, pqc, local-first
 - **source:** skills/esky-bitcoin/SKILL.md in Eskyee/bitcoin-pqc-lab (esky-node/)

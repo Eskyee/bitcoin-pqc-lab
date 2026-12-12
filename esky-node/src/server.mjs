@@ -11,6 +11,8 @@ import { publicStats, feeWidgetData, FEE_WIDGET_JS } from "./publicStats.mjs";
 import { resolveNetwork, networkList } from "./networks.mjs";
 import { nodeFor } from "./rpc.mjs";
 import { renderReport } from "./report.mjs";
+import { negotiateList } from "./aiFeatures.mjs";
+import { stateStore } from "./stateStore.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 
@@ -72,6 +74,20 @@ const routes = {
     res.end(renderReport(analysis, { holder }));
   },
   "GET /api/networks": async (req, res) => json(res, 200, { networks: networkList(), default: process.env.BITCOIN_NETWORK || "regtest" }),
+  "GET /api/activity": async (req, res) => {
+    const snap = stateStore.snapshot();
+    const watches = Object.values(snap.watchBaselines || {}).map((w) => ({
+      net: w.net, address: w.address, total_tbtc: w.total_tbtc,
+      utxo_count: Array.isArray(w.utxos) ? w.utxos.length : 0, checked_at: w.checked_at,
+    }));
+    return json(res, 200, {
+      negotiations: negotiateList(),
+      watches,
+      autopay_audit: stateStore.auditList(50),
+      persisted: !!stateStore.dir,
+      note: "Local agent activity. Read-only view; mutations happen via MCP tools with guardrails.",
+    });
+  },
   "GET /api/public": async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
     return json(res, 200, await publicStats(resolveNetwork(url.searchParams.get("net"))));
@@ -86,4 +102,4 @@ createServer(async (req, res) => {
   if (!handler) return json(res, 404, { error: "not found", routes: Object.keys(routes) });
   try { await handler(req, res); }
   catch (e) { json(res, 502, { error: String(e.message || e), hint: "Is the node running? ~/esky-bitcoin/bin/bitcoin-testnet.sh start" }); }
-}).listen(PORT, "127.0.0.1", () => console.log(`esky-node http://127.0.0.1:${PORT} (testnet, localhost only)`));
+}).listen(PORT, "127.0.0.1", () => console.log(`Esky Studio Bitcoin Lab (esky-node) http://127.0.0.1:${PORT} (localhost only)`));

@@ -1,4 +1,6 @@
-# esky-node — Esky Studio Bitcoin node layer
+# Esky Studio Bitcoin Lab — esky-node
+
+The runnable lab: your own pruned Bitcoin node (testnet4/regtest) + MCP/API/dashboard layer for AI agents. Free core — free forever when you self-run it; optional paid reports/hosting later. No keys ever leave your machine.
 
 Your own Bitcoin node, running locally, with an AI-ready layer on top.
 **Testnet only. Localhost only. Zero cloud spend.**
@@ -35,6 +37,11 @@ cd esky-node && npm run verify   # tests + syntax checks (no network, no cost)
 ```
 
 API: `GET /api/status` · `GET /api/block?height=N` · `GET /api/address` · `GET /health` · dashboard at `/`.
+
+## Pricing model (decided 2026-12-12)
+
+- **Core: free** — node, MCP tools, analyser, dashboard, installer. Free forever when the user runs it themselves (their machine, their node, £0 to Esky Studio).
+- **Paid (optional, later):** hosted nodes/API, custodian-grade PQC reports, support/installation services. Never paywalled self-hosting; nothing is charged until a hosted offer exists and Esky approves it.
 
 ## Market positioning
 

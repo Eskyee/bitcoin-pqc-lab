@@ -9,7 +9,7 @@
 
 export const DASHBOARD = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bitcoin Node — Esky Studio</title>
+<title>Esky Studio Bitcoin Lab — Node Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--muted);f
 </style></head><body>
 <div class="shell">
   <div class="page-hero">
-    <div class="eyebrow">Esky Studio · Local testnet node</div>
+    <div class="eyebrow">Esky Studio Bitcoin Lab · Local node</div>
     <h1>Your own verified view of Bitcoin.</h1>
     <p class="lede">A pruned testnet node on this Mac, read through a local API — no explorer trusted, no hosting bill. Testnet coins are worthless by design; that's what makes it a free sandbox.</p>
     <div class="nets" id="nets" role="tablist" aria-label="Network"></div>
@@ -92,6 +92,15 @@ footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--muted);f
     <p class="verdict" id="anv" style="margin-top:22px"></p>
     <button class="button secondary" onclick="analyse()">Re-run analysis</button>
     <p id="anote" style="color:var(--muted);font-family:var(--mono);font-size:13px;margin-top:14px"></p>
+  </div>
+
+
+  <div class="section">
+    <div class="eyebrow">Agent activity</div>
+    <h2>Negotiations, watches, payments.</h2>
+    <p class="lede">Everything your agents did through the MCP tools — offers, counters, signed accepts, watch baselines and auto-pay decisions (paid and refused). Persisted locally; read-only here. Mutations stay behind the MCP guardrails.</p>
+    <div id="activity"><p style="color:var(--muted)">Loading activity…</p></div>
+    <button class="button secondary" onclick="loadActivity()" style="margin-top:18px">Refresh activity</button>
   </div>
 
   <div class="cta-band">
@@ -146,9 +155,25 @@ async function initNets(){
   try{
     const d=await (await fetch('/api/networks')).json();
     nets.innerHTML=d.networks.map(n=>'<button class="net'+(n.key===NET?' on':'')+'" data-k="'+n.key+'" role="tab">'+n.label+'</button>').join('');
-    nets.querySelectorAll('.net').forEach(b=>b.onclick=()=>{NET=b.dataset.k;localStorage.setItem('esky-net',NET);nets.querySelectorAll('.net').forEach(x=>x.classList.toggle('on',x===b));load();analyse();});
+    nets.querySelectorAll('.net').forEach(b=>b.onclick=()=>{NET=b.dataset.k;localStorage.setItem('esky-net',NET);nets.querySelectorAll('.net').forEach(x=>x.classList.toggle('on',x===b));load();analyse();loadActivity();});
     if(!NET) NET=d.default;
   }catch(e){}
 }
-initNets(); load(); analyse(); setInterval(load,15000);
+
+function esc(x){const d=document.createElement('div');d.textContent=String(x??'');return d.innerHTML}
+async function loadActivity(){
+  try{
+    const r=await (await fetch(q('/api/activity'))).json();
+    let html='';
+    html+='<h3>Negotiations ('+r.negotiations.length+')</h3>';
+    html+= r.negotiations.length ? r.negotiations.slice().reverse().map(o=>'<div class="finding"><span class="t '+(o.status==='accepted'?'ok':o.status==='expired'?'bad':'info')+'">● '+esc(o.status)+'</span> <code>'+esc(String(o.id).slice(0,8))+'</code> '+esc(o.amount_tbtc)+' tBTC · '+esc(o.net)+' · '+esc(o.memo||'')+(o.signed_by?'<p>Signed by '+esc(o.signed_by)+'</p>':'')+'</div>').join('') : '<p style="color:var(--muted)">No negotiations yet. Agents create them via bitcoin_negotiate.</p>';
+    html+='<h3 style="margin-top:26px">Watched addresses ('+r.watches.length+')</h3>';
+    html+= r.watches.length ? r.watches.map(w=>'<div class="finding"><span class="t info">● '+esc(w.net)+'</span> <code>'+esc(w.address.slice(0,18))+'…</code> '+esc(w.total_tbtc)+' tBTC · '+esc(w.utxo_count)+' UTXO</div>').join('') : '<p style="color:var(--muted)">No watch baselines yet. bitcoin_watch_alert establishes one on first call.</p>';
+    html+='<h3 style="margin-top:26px">Auto-pay audit ('+r.autopay_audit.length+')</h3>';
+    html+= r.autopay_audit.length ? r.autopay_audit.slice().reverse().map(a=>'<div class="finding"><span class="t '+(a.paid?'ok':'warn')+'">● '+(a.paid?'paid':'refused')+'</span> '+esc(a.amount)+' tBTC · '+esc(a.network||'')+(a.reason?'<p>'+esc(a.reason)+'</p>':'')+(a.txid?'<p><code>'+esc(String(a.txid).slice(0,16))+'…</code></p>':'')+'</div>').join('') : '<p style="color:var(--muted)">No auto-pay decisions yet.</p>';
+    activity.innerHTML=html;
+  }catch(e){ activity.innerHTML='<p style="color:var(--muted)">Activity unavailable — is the dashboard server running?</p>'; }
+}
+
+initNets(); load(); analyse(); loadActivity(); setInterval(load,15000);
 </script></body></html>`;
