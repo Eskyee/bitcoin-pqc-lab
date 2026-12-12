@@ -13,6 +13,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { guardedSend, watchAddress, buildInvoice, checkInvoice, signMessageTool, verifyMessageTool, psbtCreate, psbtAnalyze } from "./agentTools.mjs";
 import { negotiateOffer, negotiateCounter, negotiateAccept, negotiateVerify, negotiateList, watchAlert, autoPay } from "./aiFeatures.mjs";
+import { diagnoseWalletTrap, feeTimingAdvice, diagnoseStuckTx, auditAddressPrivacy, explorerVerify, LIGHTNING_GUIDANCE, PRIVACY_GUIDANCE, SCAM_GUIDANCE } from "./knowledge.mjs";
 const execFileP = promisify(execFile);
 
 
@@ -41,6 +42,12 @@ const TOOLS = [
   { name: "bitcoin_verify_offer", description: "Verify a negotiation signature over the canonical offer payload (proof the counterparty agreed to these exact terms).", inputSchema: { type: "object", properties: { id: { type: "string" }, address: { type: "string" }, signature: { type: "string" }, net: { type: "string" } }, required: ["id"] } },
   { name: "bitcoin_watch_alert", description: "AI feature: diff an address's confirmed UTXO set against the stored baseline. First call establishes baseline; later calls alert on added/removed outputs with BTC delta.", inputSchema: { type: "object", properties: { address: { type: "string" }, net: { type: "string" }, baseline: { type: "array", items: { type: "string" } } }, required: ["address"] } },
   { name: "bitcoin_auto_pay", description: "AI feature: fee-aware auto-pay under policy. Pays ONLY if amount<=policy max (default network cap), live fee<=maxFeeSatVb (refuses blind when estimate unavailable), invoice unexpired, and (if requireSignedMemo given) counterparty signature verifies. Sends via guarded bitcoin_send caps.", inputSchema: { type: "object", properties: { address: { type: "string" }, amount: { type: "number" }, maxFeeSatVb: { type: "number" }, maxAmount: { type: "number" }, net: { type: "string" }, invoiceExpiresAt: { type: "string" }, expectedSigner: { type: "string" }, requireSignedMemo: { type: "object", properties: { signature: { type: "string" }, message: { type: "string" } } } }, required: ["address", "amount"] } },
+  { name: "bitcoin_wallet_trap", description: "Diagnose 'missing funds' after seed import: derivation-path mismatch (BIP44 legacy / BIP49 p2sh / BIP84 bech32 / BIP86 taproot), watch-only default traps, Taproot withdrawal rejection warning.", inputSchema: { type: "object", properties: { walletType: { type: "string" }, expectedType: { type: "string" }, address: { type: "string" } } } },
+  { name: "bitcoin_fee_timing", description: "When to broadcast: weekend + 00:00-06:00 UTC windows run 50-80% cheaper; stale wallet estimates and 1 sat/vB congestion traps explained.", inputSchema: { type: "object", properties: {} } },
+  { name: "bitcoin_stuck_tx", description: "Diagnose a stuck/unconfirmed tx: RBF available? CPFP viable (and for whom)? fee sat/vB, confirmations, mempool-drop warning. Prune-honest errors.", inputSchema: { type: "object", properties: { txid: { type: "string" }, net: { type: "string" } }, required: ["txid"] } },
+  { name: "bitcoin_address_audit", description: "Privacy audit for any address: dust outputs (dust-attack warning), reuse/linkage risk, script type. Confirmed UTXOs only (scantxoutset).", inputSchema: { type: "object", properties: { address: { type: "string" }, net: { type: "string" } }, required: ["address"] } },
+  { name: "bitcoin_explorer_verify", description: "Cross-check tx/address on mempool.space (testnet4/testnet3 API). Convenience check only — your own node remains ground truth.", inputSchema: { type: "object", properties: { txid: { type: "string" }, address: { type: "string" }, net: { type: "string" } } } },
+  { name: "bitcoin_safety_guide", description: "Lightning gotchas (invoice expiry, inbound liquidity, force-close cost, no auto-retry), privacy patterns (dust, reuse, clipboard, verify-on-device) and scam recognition. Static guidance, no node call.", inputSchema: { type: "object", properties: { topic: { type: "string", enum: ["lightning", "privacy", "scams", "all"] } } } },
 ];
 
 
@@ -128,6 +135,19 @@ async function callTool(name, args = {}) {
     case "bitcoin_verify_offer": return negotiateVerify({ id: args.id, address: args.address, signature: args.signature, net: args.net });
     case "bitcoin_watch_alert": return watchAlert({ net: args.net, address: args.address, baseline: args.baseline });
     case "bitcoin_auto_pay": return autoPay({ net: args.net, address: args.address, amount: args.amount, maxFeeSatVb: args.maxFeeSatVb, maxAmount: args.maxAmount, requireSignedMemo: args.requireSignedMemo, expectedSigner: args.expectedSigner, invoiceExpiresAt: args.invoiceExpiresAt });
+    case "bitcoin_wallet_trap": return diagnoseWalletTrap({ walletType: args.walletType, expectedType: args.expectedType, address: args.address });
+    case "bitcoin_fee_timing": return feeTimingAdvice();
+    case "bitcoin_stuck_tx": return diagnoseStuckTx({ net: args.net, txid: args.txid });
+    case "bitcoin_address_audit": return auditAddressPrivacy({ net: args.net, address: args.address });
+    case "bitcoin_explorer_verify": return explorerVerify({ net: args.net, txid: args.txid, address: args.address });
+    case "bitcoin_safety_guide": {
+      const t = args.topic || "all";
+      const out = {};
+      if (t === "lightning" || t === "all") out.lightning = LIGHTNING_GUIDANCE;
+      if (t === "privacy" || t === "all") out.privacy = PRIVACY_GUIDANCE;
+      if (t === "scams" || t === "all") out.scams = SCAM_GUIDANCE;
+      return out;
+    }
     default: throw new Error(`unknown tool ${name}`);
   }
 }
@@ -144,7 +164,7 @@ process.stdin.on("data", async (chunk) => {
     const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result }) + "\n");
     const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code, message } }) + "\n");
     try {
-      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.3.0" }, capabilities: { tools: {} } });
+      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-bitcoin-node", version: "1.4.0" }, capabilities: { tools: {} } });
       else if (msg.method === "tools/list") reply({ tools: TOOLS });
       else if (msg.method === "tools/call") {
         const out = await callTool(msg.params?.name, msg.params?.arguments || {});

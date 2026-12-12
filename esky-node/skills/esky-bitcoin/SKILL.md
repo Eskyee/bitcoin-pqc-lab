@@ -177,3 +177,34 @@ Guardrails — do not weaken without Esky's explicit yes:
   Submitting needs Esky's platform accounts — do not publish unasked.
 - Site snapshot: scripts/refresh-site-snapshot.sh regenerates
   node-stats/node-fees from testnet4 and deploys via deploy.sh.
+
+
+## Practical knowledge layer (MCP v1.4.0, added 2026-12-12)
+
+Source: Esky-supplied curriculum, wired as tools + this section. Numbers
+always from the local node; explorer is cross-check only.
+
+- **Wallet traps** (`bitcoin_wallet_trap`): same seed, different wallet =
+  different derivation (BIP44 legacy / BIP49 p2sh-segwit / BIP84 bech32 /
+  BIP86 taproot) → zero balance illusions. Watch-only imports hide funds
+  under the wrong default type. Some exchanges reject bc1p withdrawals —
+  verify before giving a Taproot address.
+- **Fee timing** (`bitcoin_fee_timing`): weekends + 00:00–06:00 UTC run
+  50–80% cheaper. Wallet estimates go stale 12–24h; prefer node/mempool.space.
+  1 sat/vB in congestion can sit 2+ weeks then DROP from mempool (not fail).
+- **Stuck tx** (`bitcoin_stuck_tx`): RBF only if sequence < 0xfffffffe
+  (default wallet sends now signal). CPFP: receiver spends the unconfirmed
+  output at high fee; useless if stuck tx has no output to you — then wait
+  or ask sender to RBF.
+- **Lightning** (`bitcoin_safety_guide lightning`): invoices expire (~1h),
+  inbound liquidity gates receiving, force-close in high fees can cost
+  more than the balance, failed routes are NOT auto-retried.
+- **Privacy** (`bitcoin_address_audit` + safety guide): dust linking
+  attacks (don't consolidate dust), address reuse exposes history,
+  clipboard malware — verify first/last 6 chars, hardware verify-on-device.
+- **Scams** (`bitcoin_safety_guide scams`): 2X-back = always scam; recovery
+  services never need your seed (never share it); fake wallet apps
+  (check publisher/downloads); support never DMs first.
+- **Verification** (`bitcoin_explorer_verify`): mempool.space is standard
+  (blockchain.info outdated for fees). 1 conf minimum, 6 standard for
+  high value. Always cross-check critical txs against YOUR node.

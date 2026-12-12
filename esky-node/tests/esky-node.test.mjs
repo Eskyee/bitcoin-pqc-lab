@@ -138,3 +138,15 @@ test("negotiation state machine rejects unknown/expired offers", async () => {
   await assert.rejects(() => negotiateCounter({ id: "nope", amount: 1 }), /Unknown negotiation/);
   await assert.rejects(() => negotiateAccept({ id: "nope" }), /Unknown negotiation/);
 });
+
+test("knowledge layer: fee timing windows + wallet trap mismatch (no network)", async () => {
+  const { feeTimingAdvice, diagnoseWalletTrap } = await import("../src/knowledge.mjs");
+  const night = feeTimingAdvice(new Date("2026-12-12T03:00:00Z")); // Sat 03:00 UTC
+  assert.equal(night.is_night_utc_00_06, true);
+  assert.match(night.guidance, /Cheaper window/);
+  const peak = feeTimingAdvice(new Date("2026-12-14T14:00:00Z")); // Mon 14:00 UTC
+  assert.match(peak.guidance, /Peak window/);
+  const trap = diagnoseWalletTrap({ walletType: "bech32", expectedType: "legacy", address: "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" });
+  assert.ok(trap.findings.some((f) => f.code === "TYPE_MISMATCH" || f.code === "WALLET_DEFAULT_MISMATCH"));
+  assert.match(trap.taprootWithdrawalWarning, /bc1p/);
+});
