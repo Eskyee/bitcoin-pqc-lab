@@ -64,7 +64,7 @@ export async function lnChannels(nodeKey = "alice") {
   return {
     node: nodeKey,
     channels: (d.channels || []).map((c) => ({
-      chan_id: c.chan_id, remote_pubkey: c.remote_pubkey?.slice(0, 16) + "…",
+      chan_id: c.chan_id, channel_point: c.channel_point || null, remote_pubkey: c.remote_pubkey?.slice(0, 16) + "…",
       active: c.active, capacity_sats: Number(c.capacity || 0),
       local_sats: Number(c.local_balance || 0), remote_sats: Number(c.remote_balance || 0),
       private: c.private,

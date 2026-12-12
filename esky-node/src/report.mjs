@@ -62,6 +62,17 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
   <h2>Method &amp; sources</h2>
   <p class="lede">Classification follows the lab's evidence base: <code>docs/address-types.md</code> (which outputs expose a pubkey), <code>docs/taproot-p2mr-deep-dive.md</code> (Taproot output-key exposure), <code>docs/threat-model.md</code> (exposure windows). Every number above is computed from node RPC output at generation time — no third-party explorer is trusted. This report is educational analysis, not financial advice.</p>
 </div>
-<footer>Esky Studio · bitcoin-pqc-lab · Generated locally · No keys leave your machine</footer>
+<div class="section" id="hosted-preview">
+  <div class="eyebrow">Esky Studio Bitcoin Lab · Hosted reports (preview)</div>
+  <h2>Your node stays yours. We check the sums.</h2>
+  <p class="lede">This report was generated locally by the free self-hosted core — no keys, no wallet files, no balances ever left this machine. The optional paid tier (coming later, only if you choose it) adds: hosted monitoring of watched addresses, scheduled re-analysis with change alerts, and custodian-ready PDF reports with methodology annexes. Self-running stays free forever; you only ever pay for convenience.</p>
+  <div class="cards">
+    <div class="stat"><div class="l">Self-hosted core</div><div class="n" style="color:var(--lime)">Free</div><div class="s">Node + MCP + analyser, your machine</div></div>
+    <div class="stat"><div class="l">Hosted monitoring</div><div class="n">Soon</div><div class="s">Watch alerts + scheduled reports</div></div>
+    <div class="stat"><div class="l">Custodian reports</div><div class="n">Soon</div><div class="s">Branded PQC migrations, methodology annex</div></div>
+  </div>
+  <p class="lede" style="margin-top:18px">Preview only — no checkout, no data collection. Interest: esky@eskystudio.space</p>
+</div>
+<footer>Esky Studio Bitcoin Lab · Generated locally · No keys leave your machine</footer>
 </div></body></html>`;
 }

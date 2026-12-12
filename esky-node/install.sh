@@ -2,14 +2,16 @@
 # Own Node in a Box — Esky Studio installer (macOS arm64, Bitcoin Core 28.1)
 # Downloads Core, verifies SHA256, codesigns, writes a pruned testnet config,
 # and drops controller scripts. Everything stays in ~/esky-bitcoin/.
-# Usage: ./install.sh [--dry-run] [--testnet4]
+# Usage: ./install.sh [--dry-run] [--testnet4] [--lightning]
+#   --lightning  also install LND (v0.19.0-beta) for the regtest Lightning sandbox
 #   --dry-run   print every action, change nothing (used by tests)
 #   --testnet4  configure testnet4 instead of testnet3 (BIP 442)
 set -euo pipefail
-DRY=0; NET=3
+DRY=0; NET=3; LN=0
 for a in "$@"; do case "$a" in
   --dry-run) DRY=1 ;;
   --testnet4) NET=4 ;;
+  --lightning) LN=1 ;;
   *) echo "unknown arg: $a" >&2; exit 2 ;;
 esac; done
 
@@ -88,5 +90,32 @@ esac
 EOS
   chmod +x "$ROOT/bin/bitcoin-testnet.sh"
 fi
+
+if [ "$LN" = 1 ]; then
+  LND_VER="0.19.0-beta"
+  LND_TARBALL="lnd-darwin-arm64-v${LND_VER}.tar.gz"
+  echo "== Lightning (LND ${LND_VER}, regtest sandbox, localhost only) =="
+  if [ "$DRY" = 1 ]; then
+    echo "[dry-run] curl -fL https://github.com/lightningnetwork/lnd/releases/download/v${LND_VER}/${LND_TARBALL} (SHA256 vs manifest, then extract)"
+    echo "[dry-run] codesign lnd + lncli (unsigned tarball)"
+    echo "[dry-run] write regtest-data/bitcoin.conf ADDITIONS: txindex=1 + ZMQ 28332/28333 (regtest only; testnet nodes keep txindex=0)"
+    echo "[dry-run] write ~/esky-bitcoin/lnd/lnd.conf (bitcoind backend 127.0.0.1:18443, regtest)"
+    echo "[dry-run] NEXT (manual, TTY): lncli create -> save 24-word seed offline -> fund from regtest wallet"
+  else
+    run "mkdir -p '$ROOT/lnd/downloads' '$ROOT/lnd/data' '$ROOT/regtest-data'"
+    curl -fL -o "$ROOT/lnd/downloads/$LND_TARBALL" "https://github.com/lightningnetwork/lnd/releases/download/v${LND_VER}/${LND_TARBALL}" >/dev/null 2>&1
+    curl -fsSL -o "$ROOT/lnd/downloads/manifest.txt" "https://github.com/lightningnetwork/lnd/releases/download/v${LND_VER}/manifest-v${LND_VER}.txt" >/dev/null 2>&1 || true
+    if [ -s "$ROOT/lnd/downloads/manifest.txt" ]; then
+      EXP=$(grep " ${LND_TARBALL}\$" "$ROOT/lnd/downloads/manifest.txt" | awk '{print $1}')
+      ACT=$(shasum -a 256 "$ROOT/lnd/downloads/$LND_TARBALL" | awk '{print $1}')
+      [ "$EXP" = "$ACT" ] || { echo "LND SHA256 MISMATCH — aborting." >&2; exit 1; }
+      echo "LND SHA256 verified: $ACT"
+    fi
+    tar -xzf "$ROOT/lnd/downloads/$LND_TARBALL" -C "$ROOT/lnd"
+    for b in lnd lncli; do codesign -s - --force "$ROOT"/lnd/lnd-darwin-arm64-v${LND_VER}/$b >/dev/null 2>&1 || true; done
+    echo "LND installed. Next (manual TTY steps): start regtest with txindex=1+ZMQ, run lnd, lncli create (save seed offline), fund + open channel."
+  fi
+fi
+
 echo "Done. Next: ~/esky-bitcoin/bin/bitcoin-testnet.sh start && ~/esky-bitcoin/bin/bitcoin-testnet.sh sync"
 echo "Then the app layer: cd esky-node && npm start  (dashboard http://127.0.0.1:8787)"

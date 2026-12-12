@@ -268,3 +268,18 @@ in datadir root, macaroons under chain/bitcoin/regtest/; lncli needs
 --rpcserver for Bob (10010) + --network=regtest; create needs a TTY;
 payinvoice needs --json (table output otherwise); regtest Core needs
 txindex=1 + ZMQ for LND. Wallet seed/passphrase: 0600 files only.
+
+
+## Bridge + channels + hosted preview (added 2026-12-12)
+
+- `bitcoin_bridge` (quote/counter/accept/pay/verify/list): on-chain terms,
+  LN settlement, both legs verified. Counter RE-ISSUES the LN invoice;
+  accept must preserve the countered invoice (merge order matters).
+- `bitcoin_ln_channel`: open (cap BITCOIN_LN_CHANNEL_MAX_SATS default 10M,
+  kill-switch), close-check (fee-cost warnings), close (coop default;
+  force needs confirmForce=true). lncli closechannel takes POSITIONAL
+  funding_txid + output_index from channel_point — NOT --chan_id.
+- Report preview tier strip (`/api/report#hosted-preview`): staged only,
+  no checkout/data collection. Self-hosted core stays free forever.
+- Installer v2: `./install.sh --lightning` (LND + regtest txindex/ZMQ notes,
+  dry-run covered). Seed creation stays manual/TTY by design.

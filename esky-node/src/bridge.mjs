@@ -157,7 +157,7 @@ export async function channelCloseCheck({ nodeKey = "alice", chanId, force = fal
   if (ch.local_sats < 100000) warnings.push(`Small local balance (${ch.local_sats} sats): closing costs may eat a large share — consider coop close or keeping the channel.`);
   if (force) warnings.push("FORCE close: timelock + penalty risk; counterparty can claim penalty if you broadcast an outdated state. Prefer cooperative close.");
   if (coopCostSats != null && ch.local_sats > 0 && coopCostSats > ch.local_sats * 0.5) warnings.push(`Estimated coop-close cost ~${coopCostSats} sats is >50% of your local balance (${ch.local_sats} sats).`);
-  return { node: nodeKey, chan_id: chanId, active: ch.active, local_sats: ch.local_sats, remote_sats: ch.remote_sats, capacity_sats: ch.capacity_sats, fee_estimate_sat_vb: feeEstimate, estimated_coop_close_sats: coopCostSats, estimated_force_close_sats: forceCostSats, force, warnings };
+  return { node: nodeKey, chan_id: chanId, channel_point: ch.channel_point || null, active: ch.active, local_sats: ch.local_sats, remote_sats: ch.remote_sats, capacity_sats: ch.capacity_sats, fee_estimate_sat_vb: feeEstimate, estimated_coop_close_sats: coopCostSats, estimated_force_close_sats: forceCostSats, force, warnings };
 }
 
 export async function channelClose({ nodeKey = "alice", chanId, force = false, confirmForce = false }) {
@@ -165,7 +165,10 @@ export async function channelClose({ nodeKey = "alice", chanId, force = false, c
   if (force && confirmForce !== true) throw new Error("Force close requires confirmForce=true after reviewing channelCloseCheck warnings (fee-cost + penalty risk).");
   const check = await channelCloseCheck({ nodeKey, chanId, force });
   const { lncliExec } = await import("./lightning.mjs");
-  const args = ["closechannel", `--chan_id=${chanId}`];
+  const cp = check.channel_point || "";
+  const [fundingTxid, fundingIndex] = String(cp).split(":");
+  if (!fundingTxid || fundingIndex == null || fundingIndex === "") throw new Error(`Cannot close ${chanId}: no channel_point (funding txid:index) from listchannels`);
+  const args = ["closechannel", fundingTxid, String(fundingIndex)];
   if (force) args.push("--force");
   const res = await lncliExec(nodeKey, args);
   const out = { closed: true, node: nodeKey, chan_id: chanId, force: !!force, check, result: res };

@@ -79,6 +79,9 @@ test("report renders analyser numbers and escapes holder input", async () => {
   assert.doesNotMatch(html, /<script>alert/);
   assert.match(html, /&lt;script&gt;/);
   assert.match(html, /Quantum exposure, measured/);
+  assert.match(html, /hosted-preview/);
+  assert.match(html, /Self-hosted core/);
+  assert.match(html, /Free/);
 });
 
 test("networks resolver: known keys map to ports, unknown falls back to regtest", async () => {
