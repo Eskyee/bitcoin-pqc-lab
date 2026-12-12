@@ -28,6 +28,8 @@ export const LN_NODES = {
   },
 };
 
+export async function lncliExec(nodeKey, args) { return lncli(nodeKey, args); }
+
 async function lncli(nodeKey, args) {
   const n = LN_NODES[nodeKey] || LN_NODES.alice;
   const full = ["--network=regtest", `--tlscertpath=${n.tlscert}`, `--macaroonpath=${n.macaroon}`, `--rpcserver=${n.rpcserver}`, ...args];

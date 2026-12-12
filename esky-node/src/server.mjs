@@ -12,6 +12,7 @@ import { resolveNetwork, networkList } from "./networks.mjs";
 import { nodeFor } from "./rpc.mjs";
 import { renderReport } from "./report.mjs";
 import { negotiateList } from "./aiFeatures.mjs";
+import { bridgeList } from "./bridge.mjs";
 import { stateStore } from "./stateStore.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
@@ -80,13 +81,22 @@ const routes = {
       net: w.net, address: w.address, total_tbtc: w.total_tbtc,
       utxo_count: Array.isArray(w.utxos) ? w.utxos.length : 0, checked_at: w.checked_at,
     }));
+    let bridges = [];
+    try { bridges = bridgeList(); } catch {}
     return json(res, 200, {
       negotiations: negotiateList(),
+      bridges,
       watches,
+      alerts: stateStore.alertList(50),
       autopay_audit: stateStore.auditList(50),
       persisted: !!stateStore.dir,
       note: "Local agent activity. Read-only view; mutations happen via MCP tools with guardrails.",
     });
+  },
+  "GET /api/alerts": async (req, res) => {
+    const url = new URL(req.url, "http://127.0.0.1");
+    const limit = Math.min(Number(url.searchParams.get("limit") || 50), 200);
+    return json(res, 200, { alerts: stateStore.alertList(limit), note: "Persisted watch-diff alerts (confirmed UTXOs). Newest last." });
   },
   "GET /api/public": async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");

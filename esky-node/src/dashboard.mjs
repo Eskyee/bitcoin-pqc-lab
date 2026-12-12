@@ -100,6 +100,8 @@ footer{border-top:1px solid var(--line);padding:36px 0 50px;color:var(--muted);f
     <h2>Negotiations, watches, payments.</h2>
     <p class="lede">Everything your agents did through the MCP tools — offers, counters, signed accepts, watch baselines and auto-pay decisions (paid and refused). Persisted locally; read-only here. Mutations stay behind the MCP guardrails.</p>
     <div id="activity"><p style="color:var(--muted)">Loading activity…</p></div>
+    <h3 style="margin-top:26px">Watch alerts</h3>
+    <div id="alerts"><p style="color:var(--muted)">Loading alerts…</p></div>
     <button class="button secondary" onclick="loadActivity()" style="margin-top:18px">Refresh activity</button>
   </div>
 
@@ -161,12 +163,24 @@ async function initNets(){
 }
 
 function esc(x){const d=document.createElement('div');d.textContent=String(x??'');return d.innerHTML}
+
+async function loadAlerts(){
+  try{
+    const r=await (await fetch(q('/api/alerts?limit=20'))).json();
+    const el=document.getElementById('alerts');
+    if(!el) return;
+    el.innerHTML = r.alerts.length ? r.alerts.slice().reverse().map(a=>'<div class="finding"><span class="t warn">● watch</span> <code>'+esc(a.address?.slice(0,18))+'…</code> '+esc(a.net)+' <p>added '+(a.alert?.added?.length||0)+' · removed '+(a.alert?.removed?.length||0)+' · Δ '+esc(a.alert?.delta_tbtc)+' tBTC · '+esc(a.at||'')+'</p></div>').join('') : '<p style="color:var(--muted)">No alerts yet. bitcoin_watch_alert records diffs here when confirmed UTXOs change.</p>';
+  }catch(e){}
+}
+
 async function loadActivity(){
   try{
     const r=await (await fetch(q('/api/activity'))).json();
     let html='';
     html+='<h3>Negotiations ('+r.negotiations.length+')</h3>';
     html+= r.negotiations.length ? r.negotiations.slice().reverse().map(o=>'<div class="finding"><span class="t '+(o.status==='accepted'?'ok':o.status==='expired'?'bad':'info')+'">● '+esc(o.status)+'</span> <code>'+esc(String(o.id).slice(0,8))+'</code> '+esc(o.amount_tbtc)+' tBTC · '+esc(o.net)+' · '+esc(o.memo||'')+(o.signed_by?'<p>Signed by '+esc(o.signed_by)+'</p>':'')+'</div>').join('') : '<p style="color:var(--muted)">No negotiations yet. Agents create them via bitcoin_negotiate.</p>';
+    html+='<h3 style="margin-top:26px">Invoice-Lightning bridges ('+(r.bridges?r.bridges.length:0)+')</h3>';
+    html+= (r.bridges&&r.bridges.length) ? r.bridges.slice().reverse().map(b=>'<div class="finding"><span class="t info">● '+esc(b.status)+'</span> '+esc(b.amount_btc)+' BTC ('+esc(b.amount_sats)+' sats) · '+esc(b.net)+' · LN '+esc(b.ln_node||'')+'<p>'+esc(b.memo||'')+'</p></div>').join('') : '<p style="color:var(--muted)">No bridges yet. bitcoin_bridge_quote opens one.</p>';
     html+='<h3 style="margin-top:26px">Watched addresses ('+r.watches.length+')</h3>';
     html+= r.watches.length ? r.watches.map(w=>'<div class="finding"><span class="t info">● '+esc(w.net)+'</span> <code>'+esc(w.address.slice(0,18))+'…</code> '+esc(w.total_tbtc)+' tBTC · '+esc(w.utxo_count)+' UTXO</div>').join('') : '<p style="color:var(--muted)">No watch baselines yet. bitcoin_watch_alert establishes one on first call.</p>';
     html+='<h3 style="margin-top:26px">Auto-pay audit ('+r.autopay_audit.length+')</h3>';
@@ -175,5 +189,5 @@ async function loadActivity(){
   }catch(e){ activity.innerHTML='<p style="color:var(--muted)">Activity unavailable — is the dashboard server running?</p>'; }
 }
 
-initNets(); load(); analyse(); loadActivity(); setInterval(load,15000);
+initNets(); load(); analyse(); loadActivity(); loadAlerts(); setInterval(load,15000);
 </script></body></html>`;

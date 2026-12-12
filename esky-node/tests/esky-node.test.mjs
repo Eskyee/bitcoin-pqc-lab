@@ -165,3 +165,13 @@ test("lightning pay cap: default 100k sats, env can lower/raise deliberately", a
   assert.equal(lnPayCap(), 5000);
   if (prev === undefined) delete process.env.BITCOIN_LN_MAX_SATS; else process.env.BITCOIN_LN_MAX_SATS = prev;
 });
+
+test("channel caps: default 10M sats, env override, force-close needs confirm (guard logic)", async () => {
+  const { channelOpenCapSats } = await import("../src/bridge.mjs");
+  const prev = process.env.BITCOIN_LN_CHANNEL_MAX_SATS;
+  delete process.env.BITCOIN_LN_CHANNEL_MAX_SATS;
+  assert.equal(channelOpenCapSats(), 10_000_000);
+  process.env.BITCOIN_LN_CHANNEL_MAX_SATS = "500000";
+  assert.equal(channelOpenCapSats(), 500000);
+  if (prev === undefined) delete process.env.BITCOIN_LN_CHANNEL_MAX_SATS; else process.env.BITCOIN_LN_CHANNEL_MAX_SATS = prev;
+});

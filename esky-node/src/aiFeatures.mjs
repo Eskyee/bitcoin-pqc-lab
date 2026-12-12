@@ -123,6 +123,7 @@ export async function watchAlert({ net, address, baseline }) {
     const removed = [...base].filter((x) => !curSet.has(x));
     if (added.length || removed.length) alert = { added, removed, delta_tbtc: Number((current.total_tbtc - (watchBaselines.get(key)?.total_tbtc ?? 0)).toFixed(8)) };
   }
+  if (alert) { try { stateStore.addAlert({ kind: "watch", net: cfg.network, address, alert }); } catch {} }
   const entry = { net: cfg.network, address, total_tbtc: current.total_tbtc, utxos: curSet, checked_at: new Date().toISOString() };
   watchBaselines.set(key, entry);
   try { stateStore.setWatch(key, serializeWatch(entry)); } catch {}

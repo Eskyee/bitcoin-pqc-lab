@@ -15,6 +15,7 @@ import { guardedSend, watchAddress, buildInvoice, checkInvoice, signMessageTool,
 import { negotiateOffer, negotiateCounter, negotiateAccept, negotiateVerify, negotiateList, watchAlert, autoPay } from "./aiFeatures.mjs";
 import { diagnoseWalletTrap, feeTimingAdvice, diagnoseStuckTx, auditAddressPrivacy, explorerVerify, LIGHTNING_GUIDANCE, PRIVACY_GUIDANCE, SCAM_GUIDANCE } from "./knowledge.mjs";
 import { lnInfo, lnBalance, lnChannels, lnInvoice, lnPay, lnListInvoices } from "./lightning.mjs";
+import { bridgeQuote, bridgeCounter, bridgeAccept, bridgePay, verifyBridgeLegs, bridgeList, channelOpen, channelClose, channelCloseCheck, channelOpenCapSats } from "./bridge.mjs";
 const execFileP = promisify(execFile);
 
 
@@ -55,6 +56,8 @@ const TOOLS = [
   { name: "bitcoin_ln_invoice", description: "Create a Lightning invoice on a local node (default bob). amtSats fixed amount required.", inputSchema: { type: "object", properties: { amtSats: { type: "number" }, node: { type: "string" }, memo: { type: "string" }, expirySeconds: { type: "number" } }, required: ["amtSats"] } },
   { name: "bitcoin_ln_pay", description: "GUARDED Lightning payment. OFF unless BITCOIN_ALLOW_SEND=1. Cap BITCOIN_LN_MAX_SATS (default 100000). Amountless invoices refused. node=alice pays bob by default.", inputSchema: { type: "object", properties: { paymentRequest: { type: "string" }, node: { type: "string" } }, required: ["paymentRequest"] } },
   { name: "bitcoin_ln_invoices", description: "List recent invoices + settlement state for a local node. node=alice|bob.", inputSchema: { type: "object", properties: { node: { type: "string" } } } },
+  { name: "bitcoin_bridge", description: "Invoice<->Lightning bridge: quote (on-chain terms + LN invoice), counter, accept (signed), pay (LN settlement, guarded caps), verify legs, list. action: quote|counter|accept|pay|verify|list.", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["quote","counter","accept","pay","verify","list"] }, id: { type: "string" }, amountBtc: { type: "number" }, amount: { type: "number" }, memo: { type: "string" }, from: { type: "string" }, signerAddress: { type: "string" }, payerNode: { type: "string" }, lnNode: { type: "string" }, maxAmountBtc: { type: "number" }, maxFeeSatVb: { type: "number" }, net: { type: "string" }, expiryMinutes: { type: "number" } } } },
+  { name: "bitcoin_ln_channel", description: "GUARDED channel management. action=open (cap BITCOIN_LN_CHANNEL_MAX_SATS, default 10M sats; needs BITCOIN_ALLOW_SEND=1) | close-check (fee-cost estimate + warnings, read-only) | close (coop default; force needs confirmForce=true after close-check).", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["open","close","close-check"] }, node: { type: "string" }, peerPubkey: { type: "string" }, peerHost: { type: "string" }, localAmtSats: { type: "number" }, chanId: { type: "string" }, force: { type: "boolean" }, confirmForce: { type: "boolean" }, privateChannel: { type: "boolean" } } } },
 ];
 
 
@@ -161,6 +164,24 @@ async function callTool(name, args = {}) {
     case "bitcoin_ln_invoice": return lnInvoice({ nodeKey: args.node || "bob", amtSats: args.amtSats, memo: args.memo || "", expirySeconds: args.expirySeconds || 3600 });
     case "bitcoin_ln_pay": return lnPay({ nodeKey: args.node || "alice", paymentRequest: args.paymentRequest });
     case "bitcoin_ln_invoices": return lnListInvoices(args.node || "alice");
+    case "bitcoin_bridge": {
+      const a = args.action || "quote";
+      const amt = args.amountBtc ?? args.amount;
+      if (a === "quote") return bridgeQuote({ net: args.net, amountBtc: amt, memo: args.memo || "", from: args.from, lnNode: args.lnNode, expiryMinutes: args.expiryMinutes || 60 });
+      if (a === "counter") return bridgeCounter({ id: args.id, amountBtc: amt, memo: args.memo, from: args.from });
+      if (a === "accept") return bridgeAccept({ id: args.id, signerAddress: args.signerAddress, net: args.net });
+      if (a === "pay") return bridgePay({ id: args.id, payerNode: args.payerNode || "alice", maxFeeSatVb: args.maxFeeSatVb, maxAmountBtc: args.maxAmountBtc });
+      if (a === "verify") return verifyBridgeLegs(args.id);
+      if (a === "list") return { bridges: bridgeList() };
+      throw new Error(`unknown bridge action ${a}`);
+    }
+    case "bitcoin_ln_channel": {
+      const a = args.action;
+      if (a === "open") return channelOpen({ nodeKey: args.node || "alice", peerPubkey: args.peerPubkey, peerHost: args.peerHost, localAmtSats: args.localAmtSats, privateChannel: args.privateChannel || false });
+      if (a === "close-check") return channelCloseCheck({ nodeKey: args.node || "alice", chanId: args.chanId, force: args.force || false });
+      if (a === "close") return channelClose({ nodeKey: args.node || "alice", chanId: args.chanId, force: args.force || false, confirmForce: args.confirmForce || false });
+      throw new Error(`unknown channel action ${a} (use open|close-check|close)`);
+    }
     default: throw new Error(`unknown tool ${name}`);
   }
 }
@@ -177,7 +198,7 @@ process.stdin.on("data", async (chunk) => {
     const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result }) + "\n");
     const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code, message } }) + "\n");
     try {
-      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-studio-bitcoin-lab", version: "1.5.0" }, capabilities: { tools: {} } });
+      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-studio-bitcoin-lab", version: "1.6.0" }, capabilities: { tools: {} } });
       else if (msg.method === "tools/list") reply({ tools: TOOLS });
       else if (msg.method === "tools/call") {
         const out = await callTool(msg.params?.name, msg.params?.arguments || {});

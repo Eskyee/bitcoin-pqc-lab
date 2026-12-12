@@ -234,7 +234,10 @@ Key differences from upstream (deliberate):
 - **State store** (`src/stateStore.mjs`): negotiations, watch baselines,
   auto-pay audit persist to `~/.esky-bitcoin/state/agent-state.json` (0600,
   tmp+rename). Cross-process safe: every read reload-merges from disk,
-  every save merges before writing (disk wins per-key). Tests pin
+  every save merges before writing. Merge is field-wise
+  last-writer-wins by _updated_at stamp (disk wins only when newer;
+  a stale process must never resurrect superseded fields like a
+  pre-counter LN invoice). Proven by demo/two-agents-lightning.mjs. Tests pin
   `ESKY_NODE_STATE_DIR=:memory:`.
 - **Brand/pricing (Esky, 2026-12-12):** Esky Studio Bitcoin Lab. Free core
   forever for self-runners; optional paid reports/hosting later. Never
