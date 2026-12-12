@@ -247,3 +247,21 @@ Key differences from upstream (deliberate):
   in `~/esky-bitcoin/lnd/*.txt` (0600, NEVER in repo/chat). Proven: synced,
   funded 5 BTC regtest, invoice generated. Closing force-close warnings:
   see Safety Guide (force-close in high fees can exceed channel balance).
+
+
+## Lightning tools (MCP v1.5.0, added 2026-12-12)
+
+Local LND regtest spike: Alice (10009) + Bob (10010), channel open,
+payments settled (proven). Tools: bitcoin_ln_info/balance/channels/
+invoice/pay/invoices. node=alice|bob.
+
+Guardrails: ln_pay OFF unless BITCOIN_ALLOW_SEND=1; cap
+BITCOIN_LN_MAX_SATS (default 100000 sats); amountless invoices refused;
+invoice decoded via payer node before sending. Channel open/close are
+deliberately CLI-only (lncli), not agent tools.
+
+Setup traps (all hit live): LND 0.19 rejects unknown conf keys; TLS cert
+in datadir root, macaroons under chain/bitcoin/regtest/; lncli needs
+--rpcserver for Bob (10010) + --network=regtest; create needs a TTY;
+payinvoice needs --json (table output otherwise); regtest Core needs
+txindex=1 + ZMQ for LND. Wallet seed/passphrase: 0600 files only.

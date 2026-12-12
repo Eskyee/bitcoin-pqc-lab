@@ -23,3 +23,11 @@ Status: PROVEN 2026-12-12 (local regtest only, invented coins).
 Invoices expire (~1h default). Inbound liquidity gates receiving. Force-closing
 in high fees can cost more than the channel balance. Failed routes are not retried.
 This is a regtest sandbox — no mainnet Lightning without Esky's explicit decision.
+
+
+## MCP tools (v1.5.0)
+`bitcoin_ln_info`, `bitcoin_ln_balance`, `bitcoin_ln_channels`,
+`bitcoin_ln_invoice`, `bitcoin_ln_pay`, `bitcoin_ln_invoices`.
+Pay is guarded (BITCOIN_ALLOW_SEND=1 + BITCOIN_LN_MAX_SATS cap,
+default 100k sats; amountless refused). Proven: Alice→Bob payments
+settled via MCP probe; over-cap invoice refused by name.

@@ -155,3 +155,13 @@ test("stateStore persists negotiations across reload (memory mode)", async () =>
   const { stateStore } = await import("../src/stateStore.mjs");
   assert.equal(stateStore.dir, null); // tests run with ESKY_NODE_STATE_DIR=:memory: via verify env below
 });
+
+test("lightning pay cap: default 100k sats, env can lower/raise deliberately", async () => {
+  const { lnPayCap } = await import("../src/lightning.mjs");
+  const prev = process.env.BITCOIN_LN_MAX_SATS;
+  delete process.env.BITCOIN_LN_MAX_SATS;
+  assert.equal(lnPayCap(), 100000);
+  process.env.BITCOIN_LN_MAX_SATS = "5000";
+  assert.equal(lnPayCap(), 5000);
+  if (prev === undefined) delete process.env.BITCOIN_LN_MAX_SATS; else process.env.BITCOIN_LN_MAX_SATS = prev;
+});

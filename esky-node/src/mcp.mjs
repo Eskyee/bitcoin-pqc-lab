@@ -14,6 +14,7 @@ import { promisify } from "node:util";
 import { guardedSend, watchAddress, buildInvoice, checkInvoice, signMessageTool, verifyMessageTool, psbtCreate, psbtAnalyze } from "./agentTools.mjs";
 import { negotiateOffer, negotiateCounter, negotiateAccept, negotiateVerify, negotiateList, watchAlert, autoPay } from "./aiFeatures.mjs";
 import { diagnoseWalletTrap, feeTimingAdvice, diagnoseStuckTx, auditAddressPrivacy, explorerVerify, LIGHTNING_GUIDANCE, PRIVACY_GUIDANCE, SCAM_GUIDANCE } from "./knowledge.mjs";
+import { lnInfo, lnBalance, lnChannels, lnInvoice, lnPay, lnListInvoices } from "./lightning.mjs";
 const execFileP = promisify(execFile);
 
 
@@ -48,6 +49,12 @@ const TOOLS = [
   { name: "bitcoin_address_audit", description: "Privacy audit for any address: dust outputs (dust-attack warning), reuse/linkage risk, script type. Confirmed UTXOs only (scantxoutset).", inputSchema: { type: "object", properties: { address: { type: "string" }, net: { type: "string" } }, required: ["address"] } },
   { name: "bitcoin_explorer_verify", description: "Cross-check tx/address on mempool.space (testnet4/testnet3 API). Convenience check only — your own node remains ground truth.", inputSchema: { type: "object", properties: { txid: { type: "string" }, address: { type: "string" }, net: { type: "string" } } } },
   { name: "bitcoin_safety_guide", description: "Lightning gotchas (invoice expiry, inbound liquidity, force-close cost, no auto-retry), privacy patterns (dust, reuse, clipboard, verify-on-device) and scam recognition. Static guidance, no node call.", inputSchema: { type: "object", properties: { topic: { type: "string", enum: ["lightning", "privacy", "scams", "all"] } } } },
+  { name: "bitcoin_ln_info", description: "Lightning node info (local LND regtest spike): identity, sync, active channels. node=alice|bob.", inputSchema: { type: "object", properties: { node: { type: "string" } } } },
+  { name: "bitcoin_ln_balance", description: "Lightning balances: on-chain confirmed + channel local/remote sats. node=alice|bob.", inputSchema: { type: "object", properties: { node: { type: "string" } } } },
+  { name: "bitcoin_ln_channels", description: "List Lightning channels for a local node (capacity, balances, active). node=alice|bob.", inputSchema: { type: "object", properties: { node: { type: "string" } } } },
+  { name: "bitcoin_ln_invoice", description: "Create a Lightning invoice on a local node (default bob). amtSats fixed amount required.", inputSchema: { type: "object", properties: { amtSats: { type: "number" }, node: { type: "string" }, memo: { type: "string" }, expirySeconds: { type: "number" } }, required: ["amtSats"] } },
+  { name: "bitcoin_ln_pay", description: "GUARDED Lightning payment. OFF unless BITCOIN_ALLOW_SEND=1. Cap BITCOIN_LN_MAX_SATS (default 100000). Amountless invoices refused. node=alice pays bob by default.", inputSchema: { type: "object", properties: { paymentRequest: { type: "string" }, node: { type: "string" } }, required: ["paymentRequest"] } },
+  { name: "bitcoin_ln_invoices", description: "List recent invoices + settlement state for a local node. node=alice|bob.", inputSchema: { type: "object", properties: { node: { type: "string" } } } },
 ];
 
 
@@ -148,6 +155,12 @@ async function callTool(name, args = {}) {
       if (t === "scams" || t === "all") out.scams = SCAM_GUIDANCE;
       return out;
     }
+    case "bitcoin_ln_info": return lnInfo(args.node || "alice");
+    case "bitcoin_ln_balance": return lnBalance(args.node || "alice");
+    case "bitcoin_ln_channels": return lnChannels(args.node || "alice");
+    case "bitcoin_ln_invoice": return lnInvoice({ nodeKey: args.node || "bob", amtSats: args.amtSats, memo: args.memo || "", expirySeconds: args.expirySeconds || 3600 });
+    case "bitcoin_ln_pay": return lnPay({ nodeKey: args.node || "alice", paymentRequest: args.paymentRequest });
+    case "bitcoin_ln_invoices": return lnListInvoices(args.node || "alice");
     default: throw new Error(`unknown tool ${name}`);
   }
 }
@@ -164,7 +177,7 @@ process.stdin.on("data", async (chunk) => {
     const reply = (result) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, result }) + "\n");
     const fail = (code, message) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", id: msg.id, error: { code, message } }) + "\n");
     try {
-      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-studio-bitcoin-lab", version: "1.4.0" }, capabilities: { tools: {} } });
+      if (msg.method === "initialize") reply({ protocolVersion: "2024-11-05", serverInfo: { name: "esky-studio-bitcoin-lab", version: "1.5.0" }, capabilities: { tools: {} } });
       else if (msg.method === "tools/list") reply({ tools: TOOLS });
       else if (msg.method === "tools/call") {
         const out = await callTool(msg.params?.name, msg.params?.arguments || {});
